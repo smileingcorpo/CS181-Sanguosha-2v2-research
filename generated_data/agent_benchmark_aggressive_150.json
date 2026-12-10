@@ -1,0 +1,46 @@
+{
+  "opponent": "aggressive",
+  "games_per_side": 150,
+  "games": 300,
+  "seed_start": 130000,
+  "score_rate": 0.53,
+  "paired_seed_score_95_ci": [
+    0.5066666666666667,
+    0.5533333333333333
+  ],
+  "team0_score_rate": 0.5133333333333333,
+  "team1_score_rate": 0.5466666666666666,
+  "average_turns": 45.24333333333333,
+  "average_terminal_hp_margin": 0.2633333333333333,
+  "candidate_actions": {
+    "equip": 1171,
+    "use_draw2": 1196,
+    "use_kill": 5379,
+    "use_steal": 1053,
+    "use_peach": 1286,
+    "use_dismantle": 1200,
+    "end_play": 1497,
+    "discard": 1801,
+    "play_dodge": 2149,
+    "play_rescue_peach": 354
+  },
+  "parameters": {
+    "kill_damage": 2.0,
+    "low_hp_bonus": 2.8,
+    "kill_finish_bonus": 3.0,
+    "dodge_damage": 2.7,
+    "forced_dodge_value": 0.95,
+    "peach_heal": 1.7,
+    "peach_critical_bonus": 2.4,
+    "draw_card_value": 1.45,
+    "draw2_bonus": 0.4,
+    "hand_disruption": 0.85,
+    "threat_target_bonus": 0.0,
+    "steal_gain": 1.0,
+    "equip_weapon": 1.3,
+    "equip_offhorse": 1.0,
+    "equip_defhorse": 1.1,
+    "conserve_dodge": 0.35,
+    "risk_aversion": 1.0
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "benchmark": "paired_round_robin",
+  "warning": "Results apply only to the current simplified 2v2 engine and policy implementations.",
+  "games_per_side": 150,
+  "games_per_matchup": 300,
+  "seed_start": 320000,
+  "policies": [
+    "random",
+    "weak",
+    "balanced",
+    "aggressive",
+    "defensive",
+    "calibrated"
+  ],
+  "calibrator": "generated_data\\probability_calibrator_agent_policy.json",
+  "matchups": [
+    {
+      "agent_a": "random",
+      "agent_b": "weak",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.8183333333333334,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.7833333333333333,
+        0.8516666666666667
+      ],
+      "a_wins": 207,
+      "draws": 77,
+      "a_losses": 16,
+      "average_turns": 137.24666666666667,
+      "average_decisions": 338.57666666666665,
+      "elapsed_seconds": 76.69
+    },
+    {
+      "agent_a": "random",
+      "agent_b": "balanced",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.005,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.0,
+        0.013333333333333334
+      ],
+      "a_wins": 1,
+      "draws": 1,
+      "a_losses": 298,
+      "average_turns": 31.123333333333335,
+      "average_decisions": 80.49,
+      "elapsed_seconds": 9.24
+    },
+    {
+      "agent_a": "random",
+      "agent_b": "aggressive",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.006666666666666667,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.0,
+        0.016666666666666666
+      ],
+      "a_wins": 2,
+      "draws": 0,
+      "a_losses": 298,
+      "average_turns": 31.0,
+      "average_decisions": 80.1,
+      "elapsed_seconds": 9.37
+    },
+    {
+      "agent_a": "random",
+      "agent_b": "defensive",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.0016666666666666668,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.0,
+        0.005
+      ],
+      "a_wins": 0,
+      "draws": 1,
+      "a_losses": 299,
+      "average_turns": 30.71,
+      "average_decisions": 79.67333333333333,
+      "elapsed_seconds": 9.24
+    },
+    {
+      "agent_a": "random",
+      "agent_b": "calibrated",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.0033333333333333335,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.0,
+        0.01
+      ],
+      "a_wins": 1,
+      "draws": 0,
+      "a_losses": 299,
+      "average_turns": 30.253333333333334,
+      "average_decisions": 78.55,
+      "elapsed_seconds": 9.27
+    },
+    {
+      "agent_a": "weak",
+      "agent_b": "balanced",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.015,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.0033333333333333335,
+        0.028333333333333332
+      ],
+      "a_wins": 3,
+      "draws": 3,
+      "a_losses": 294,
+      "average_turns": 59.666666666666664,
+      "average_decisions": 146.80333333333334,
+      "elapsed_seconds": 30.04
+    },
+    {
+      "agent_a": "weak",
+      "agent_b": "aggressive",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.02,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.008333333333333333,
+        0.035
+      ],
+      "a_wins": 3,
+      "draws": 6,
+      "a_losses": 291,
+      "average_turns": 60.37,
+      "average_decisions": 148.63666666666666,
+      "elapsed_seconds": 28.95
+    },
+    {
+      "agent_a": "weak",
+      "agent_b": "defensive",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.021666666666666667,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.008333333333333333,
+        0.03833333333333333
+      ],
+      "a_wins": 4,
+      "draws": 5,
+      "a_losses": 291,
+      "average_turns": 61.85333333333333,
+      "average_decisions": 152.48666666666668,
+      "elapsed_seconds": 32.99
+    },
+    {
+      "agent_a": "weak",
+      "agent_b": "calibrated",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.013333333333333334,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.0033333333333333335,
+        0.025
+      ],
+      "a_wins": 2,
+      "draws": 4,
+      "a_losses": 294,
+      "average_turns": 59.07666666666667,
+      "average_decisions": 145.56666666666666,
+      "elapsed_seconds": 36.57
+    },
+    {
+      "agent_a": "balanced",
+      "agent_b": "aggressive",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.52,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.49,
+        0.5533333333333333
+      ],
+      "a_wins": 156,
+      "draws": 0,
+      "a_losses": 144,
+      "average_turns": 46.60666666666667,
+      "average_decisions": 117.36333333333333,
+      "elapsed_seconds": 21.6
+    },
+    {
+      "agent_a": "balanced",
+      "agent_b": "defensive",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.5033333333333333,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.47,
+        0.5366666666666666
+      ],
+      "a_wins": 151,
+      "draws": 0,
+      "a_losses": 149,
+      "average_turns": 48.38666666666666,
+      "average_decisions": 122.15,
+      "elapsed_seconds": 21.11
+    },
+    {
+      "agent_a": "balanced",
+      "agent_b": "calibrated",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.5066666666666667,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.49,
+        0.5266666666666666
+      ],
+      "a_wins": 152,
+      "draws": 0,
+      "a_losses": 148,
+      "average_turns": 47.24333333333333,
+      "average_decisions": 118.97333333333333,
+      "elapsed_seconds": 21.29
+    },
+    {
+      "agent_a": "aggressive",
+      "agent_b": "defensive",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.47,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.44,
+        0.5
+      ],
+      "a_wins": 141,
+      "draws": 0,
+      "a_losses": 159,
+      "average_turns": 48.00666666666667,
+      "average_decisions": 121.15333333333334,
+      "elapsed_seconds": 22.26
+    },
+    {
+      "agent_a": "aggressive",
+      "agent_b": "calibrated",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.4866666666666667,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.45666666666666667,
+        0.5166666666666667
+      ],
+      "a_wins": 146,
+      "draws": 0,
+      "a_losses": 154,
+      "average_turns": 46.37,
+      "average_decisions": 116.78333333333333,
+      "elapsed_seconds": 22.47
+    },
+    {
+      "agent_a": "defensive",
+      "agent_b": "calibrated",
+      "seed_pairs": 150,
+      "games": 300,
+      "seed_start": 320000,
+      "a_score_rate": 0.5,
+      "a_seed_paired_bootstrap_95_ci": [
+        0.47,
+        0.53
+      ],
+      "a_wins": 150,
+      "draws": 0,
+      "a_losses": 150,
+      "average_turns": 47.49333333333333,
+      "average_decisions": 120.36333333333333,
+      "elapsed_seconds": 26.09
+    }
+  ],
+  "completed": true,
+  "elapsed_seconds": 377.2
+}

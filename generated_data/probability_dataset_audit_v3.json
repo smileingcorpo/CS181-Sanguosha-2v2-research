@@ -1,0 +1,8 @@
+{
+  "policy_rows": 73799,
+  "matched_audit_rows": 73799,
+  "opponent_labels_checked": 127883,
+  "known_card_copies_verified": 2079,
+  "information_leakage_keys_found": 0,
+  "status": "PASS"
+}

@@ -1,0 +1,179 @@
+{
+  "evaluation": "frozen_calibrator_policy_shift_holdout",
+  "games": 200,
+  "decision_rows": 22566,
+  "calibrator_training": "separate 500-game uniform-random-policy dataset",
+  "cards": {
+    "kill": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.584457780576938,
+        "observed_rate": 0.47261086080151765,
+        "brier": 0.23381724244383315,
+        "log_loss": 0.6647404137092757
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.5605951378890701,
+        "observed_rate": 0.47261086080151765,
+        "brier": 0.22399078187970392,
+        "log_loss": 0.6282290503600463
+      },
+      "brier_delta_calibrated_minus_raw": -0.009826460564129225,
+      "logloss_delta_calibrated_minus_raw": -0.03651136334922944
+    },
+    "dodge": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.4143043024245443,
+        "observed_rate": 0.4805680710352278,
+        "brier": 0.17835979981422484,
+        "log_loss": 0.5142525732491466
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.4684598250791862,
+        "observed_rate": 0.4805680710352278,
+        "brier": 0.17434272990517932,
+        "log_loss": 0.5054762266307669
+      },
+      "brier_delta_calibrated_minus_raw": -0.0040170699090455175,
+      "logloss_delta_calibrated_minus_raw": -0.008776346618379782
+    },
+    "peach": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.3106633324352394,
+        "observed_rate": 0.3723552815324217,
+        "brier": 0.16660256578889235,
+        "log_loss": 0.484956083807484
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.3056105094264876,
+        "observed_rate": 0.3723552815324217,
+        "brier": 0.16486608968647243,
+        "log_loss": 0.48105111562434044
+      },
+      "brier_delta_calibrated_minus_raw": -0.0017364761024199205,
+      "logloss_delta_calibrated_minus_raw": -0.0039049681831435645
+    },
+    "draw2": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.11955803959883006,
+        "observed_rate": 0.018101335862777648,
+        "brier": 0.03572747910653039,
+        "log_loss": 0.15879046259642832
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.07165845407254198,
+        "observed_rate": 0.018101335862777648,
+        "brier": 0.022715421598860183,
+        "log_loss": 0.11176620013756784
+      },
+      "brier_delta_calibrated_minus_raw": -0.013012057507670205,
+      "logloss_delta_calibrated_minus_raw": -0.047024262458860475
+    },
+    "dismantle": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.1280906570674324,
+        "observed_rate": 0.03198693120438437,
+        "brier": 0.04563754363986213,
+        "log_loss": 0.18546677067049022
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.042925446293897156,
+        "observed_rate": 0.03198693120438437,
+        "brier": 0.029997001355524633,
+        "log_loss": 0.12496850778285656
+      },
+      "brier_delta_calibrated_minus_raw": -0.0156405422843375,
+      "logloss_delta_calibrated_minus_raw": -0.06049826288763366
+    },
+    "steal": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.13684383883491838,
+        "observed_rate": 0.089742576344426,
+        "brier": 0.07817239197074284,
+        "log_loss": 0.2686738520407274
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.08350805595390008,
+        "observed_rate": 0.089742576344426,
+        "brier": 0.07434565484086483,
+        "log_loss": 0.2568195694159709
+      },
+      "brier_delta_calibrated_minus_raw": -0.003826737129878008,
+      "logloss_delta_calibrated_minus_raw": -0.011854282624756518
+    },
+    "weapon": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.11996784849379548,
+        "observed_rate": 0.1442573709588175,
+        "brier": 0.11005537359043421,
+        "log_loss": 0.3558191049957678
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.08433562856466777,
+        "observed_rate": 0.1442573709588175,
+        "brier": 0.11253975944547122,
+        "log_loss": 0.3735595057576946
+      },
+      "brier_delta_calibrated_minus_raw": 0.002484385855037005,
+      "logloss_delta_calibrated_minus_raw": 0.01774040076192679
+    },
+    "offensive_horse": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.04284124416365594,
+        "observed_rate": 0.02276499881432298,
+        "brier": 0.02350013435197179,
+        "log_loss": 0.09651401346726503
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.0325462912286606,
+        "observed_rate": 0.02276499881432298,
+        "brier": 0.022180019035531098,
+        "log_loss": 0.09150632799988857
+      },
+      "brier_delta_calibrated_minus_raw": -0.0013201153164406933,
+      "logloss_delta_calibrated_minus_raw": -0.005007685467376455
+    },
+    "defensive_horse": {
+      "samples": 37953,
+      "raw": {
+        "n": 37953,
+        "mean_prediction": 0.03875741315254846,
+        "observed_rate": 0.01955049666693015,
+        "brier": 0.02021156351451088,
+        "log_loss": 0.08396163166614476
+      },
+      "calibrated": {
+        "n": 37953,
+        "mean_prediction": 0.025934076399792855,
+        "observed_rate": 0.01955049666693015,
+        "brier": 0.01878962674363685,
+        "log_loss": 0.07807892121924707
+      },
+      "brier_delta_calibrated_minus_raw": -0.00142193677087403,
+      "logloss_delta_calibrated_minus_raw": -0.005882710446897685
+    }
+  }
+}

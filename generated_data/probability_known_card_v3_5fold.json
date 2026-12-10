@@ -1,0 +1,558 @@
+{
+  "evaluation": "episode_grouped_k_fold_cv_known_card_conditioning",
+  "games": 500,
+  "decision_rows": 73799,
+  "folds": 5,
+  "seed": 2026,
+  "opponent_samples_with_any_exact_known_card": 3421,
+  "cards": {
+    "dodge": {
+      "out_of_fold_metrics": {
+        "v1_raw": {
+          "n": 127883,
+          "mean_prediction": 0.47464196884212967,
+          "observed_rate": 0.5362401570185248,
+          "brier": 0.2203108146442158,
+          "log_loss": 0.6252115497273513
+        },
+        "v1_platt": {
+          "n": 127883,
+          "mean_prediction": 0.5362733178144536,
+          "observed_rate": 0.5362401570185248,
+          "brier": 0.21605598084819444,
+          "log_loss": 0.6151593194825348
+        },
+        "known_raw": {
+          "n": 127883,
+          "mean_prediction": 0.47746493996710715,
+          "observed_rate": 0.5362401570185248,
+          "brier": 0.21787720114000425,
+          "log_loss": 0.6181073956983162
+        },
+        "known_platt": {
+          "n": 127883,
+          "mean_prediction": 0.5362770278407183,
+          "observed_rate": 0.5362401570185248,
+          "brier": 0.21392577401994817,
+          "log_loss": 0.6087407238331026
+        },
+        "baseline": {
+          "n": 127883,
+          "mean_prediction": 0.5362736495079151,
+          "observed_rate": 0.5362401570185248,
+          "brier": 0.24879616668968277,
+          "log_loss": 0.6907383816265609
+        }
+      },
+      "paired_game_bootstrap_brier_deltas": {
+        "known_platt_minus_v1_platt": {
+          "mean_episode_brier_delta": -0.0021821753472027186,
+          "game_bootstrap_95_percent_interval": [
+            -0.0025139670659409465,
+            -0.0018778750912686437
+          ]
+        },
+        "known_raw_minus_v1_raw": {
+          "mean_episode_brier_delta": -0.0024837288427513315,
+          "game_bootstrap_95_percent_interval": [
+            -0.00289243317045755,
+            -0.002110916257771729
+          ]
+        },
+        "known_platt_minus_baseline": {
+          "mean_episode_brier_delta": -0.03435041584557971,
+          "game_bootstrap_95_percent_interval": [
+            -0.03645293451961571,
+            -0.0321839179931173
+          ]
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 25616,
+              "mean_prediction": 0.48283525822535706,
+              "observed_rate": 0.5551998750780762,
+              "brier": 0.22045400385139238,
+              "log_loss": 0.6256106386327291
+            },
+            "v1_platt": {
+              "n": 25616,
+              "mean_prediction": 0.5407729704939163,
+              "observed_rate": 0.5551998750780762,
+              "brier": 0.21486536392018288,
+              "log_loss": 0.6124462538995176
+            },
+            "known_raw": {
+              "n": 25616,
+              "mean_prediction": 0.4870236871656222,
+              "observed_rate": 0.5551998750780762,
+              "brier": 0.21742929226542188,
+              "log_loss": 0.616812437584405
+            },
+            "known_platt": {
+              "n": 25616,
+              "mean_prediction": 0.5423367947797215,
+              "observed_rate": 0.5551998750780762,
+              "brier": 0.212342804861228,
+              "log_loss": 0.6048353720194741
+            },
+            "baseline": {
+              "n": 25616,
+              "mean_prediction": 0.531491096834939,
+              "observed_rate": 0.5551998750780762,
+              "brier": 0.2475150799571513,
+              "log_loss": 0.6881720688453459
+            }
+          }
+        },
+        {
+          "fold": 1,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 24816,
+              "mean_prediction": 0.4753549281214677,
+              "observed_rate": 0.5208333333333334,
+              "brier": 0.22233739847415113,
+              "log_loss": 0.6297378634951943
+            },
+            "v1_platt": {
+              "n": 24816,
+              "mean_prediction": 0.5407138260514865,
+              "observed_rate": 0.5208333333333334,
+              "brier": 0.21982186949680216,
+              "log_loss": 0.623670617033549
+            },
+            "known_raw": {
+              "n": 24816,
+              "mean_prediction": 0.477856483582511,
+              "observed_rate": 0.5208333333333334,
+              "brier": 0.22014930221765475,
+              "log_loss": 0.6232606038467006
+            },
+            "known_platt": {
+              "n": 24816,
+              "mean_prediction": 0.540327658147827,
+              "observed_rate": 0.5208333333333334,
+              "brier": 0.21782114713668396,
+              "log_loss": 0.6175604197460277
+            },
+            "baseline": {
+              "n": 24816,
+              "mean_prediction": 0.5399497414305235,
+              "observed_rate": 0.5208333333333334,
+              "brier": 0.24993140928073193,
+              "log_loss": 0.6930131197246775
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 26844,
+              "mean_prediction": 0.4717697871721131,
+              "observed_rate": 0.5197809566383549,
+              "brier": 0.22077747288743435,
+              "log_loss": 0.6257357261407105
+            },
+            "v1_platt": {
+              "n": 26844,
+              "mean_prediction": 0.5372064092559269,
+              "observed_rate": 0.5197809566383549,
+              "brier": 0.21829238235116186,
+              "log_loss": 0.6194332455065639
+            },
+            "known_raw": {
+              "n": 26844,
+              "mean_prediction": 0.47376387927487723,
+              "observed_rate": 0.5197809566383549,
+              "brier": 0.2185331979052824,
+              "log_loss": 0.619427716733003
+            },
+            "known_platt": {
+              "n": 26844,
+              "mean_prediction": 0.5362991361869898,
+              "observed_rate": 0.5197809566383549,
+              "brier": 0.21622409787152308,
+              "log_loss": 0.6135885596174536
+            },
+            "baseline": {
+              "n": 26844,
+              "mean_prediction": 0.5406130306122919,
+              "observed_rate": 0.5197809566383549,
+              "brier": 0.25004268906053184,
+              "log_loss": 0.6932363938823891
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 25347,
+              "mean_prediction": 0.4749486011521395,
+              "observed_rate": 0.543299009744743,
+              "brier": 0.21773682921685927,
+              "log_loss": 0.6196044070400085
+            },
+            "v1_platt": {
+              "n": 25347,
+              "mean_prediction": 0.5350827949341178,
+              "observed_rate": 0.543299009744743,
+              "brier": 0.21289214838839668,
+              "log_loss": 0.6085190045149814
+            },
+            "known_raw": {
+              "n": 25347,
+              "mean_prediction": 0.47717481724314387,
+              "observed_rate": 0.543299009744743,
+              "brier": 0.21542427096569527,
+              "log_loss": 0.6127846666889912
+            },
+            "known_platt": {
+              "n": 25347,
+              "mean_prediction": 0.5344088787767873,
+              "observed_rate": 0.543299009744743,
+              "brier": 0.21085290292066863,
+              "log_loss": 0.6022877049504035
+            },
+            "baseline": {
+              "n": 25347,
+              "mean_prediction": 0.534495201685367,
+              "observed_rate": 0.543299009744743,
+              "brier": 0.2482027027913853,
+              "log_loss": 0.6895487618581407
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 25260,
+              "mean_prediction": 0.4683773820357448,
+              "observed_rate": 0.5425574030087095,
+              "brier": 0.22026157456869816,
+              "log_loss": 0.6254294907486299
+            },
+            "v1_platt": {
+              "n": 25260,
+              "mean_prediction": 0.5275508127213001,
+              "observed_rate": 0.5425574030087095,
+              "brier": 0.21436177063204395,
+              "log_loss": 0.611670179389474
+            },
+            "known_raw": {
+              "n": 25260,
+              "mean_prediction": 0.471611084041094,
+              "observed_rate": 0.5425574030087095,
+              "brier": 0.2178635042813462,
+              "log_loss": 0.6182959209549892
+            },
+            "known_platt": {
+              "n": 25260,
+              "mean_prediction": 0.528003515024313,
+              "observed_rate": 0.5425574030087095,
+              "brier": 0.21234515711516608,
+              "log_loss": 0.605359856221042
+            },
+            "baseline": {
+              "n": 25260,
+              "mean_prediction": 0.5346852070197476,
+              "observed_rate": 0.5425574030087095,
+              "brier": 0.24825083891890218,
+              "log_loss": 0.6896451678081007
+            }
+          }
+        }
+      ]
+    },
+    "peach": {
+      "out_of_fold_metrics": {
+        "v1_raw": {
+          "n": 127883,
+          "mean_prediction": 0.32766346126652873,
+          "observed_rate": 0.3212624039160795,
+          "brier": 0.18349700136209077,
+          "log_loss": 0.5379236767618792
+        },
+        "v1_platt": {
+          "n": 127883,
+          "mean_prediction": 0.32129682655861186,
+          "observed_rate": 0.3212624039160795,
+          "brier": 0.1827059054500009,
+          "log_loss": 0.5358473299378437
+        },
+        "known_raw": {
+          "n": 127883,
+          "mean_prediction": 0.3280361418519829,
+          "observed_rate": 0.3212624039160795,
+          "brier": 0.18195720869376378,
+          "log_loss": 0.5337012462209634
+        },
+        "known_platt": {
+          "n": 127883,
+          "mean_prediction": 0.3212947863797297,
+          "observed_rate": 0.3212624039160795,
+          "brier": 0.18122727741452233,
+          "log_loss": 0.5317780711157147
+        },
+        "baseline": {
+          "n": 127883,
+          "mean_prediction": 0.3213029502922596,
+          "observed_rate": 0.3212624039160795,
+          "brier": 0.21807507813751886,
+          "log_loss": 0.6278683091546147
+        }
+      },
+      "paired_game_bootstrap_brier_deltas": {
+        "known_platt_minus_v1_platt": {
+          "mean_episode_brier_delta": -0.001478547706799761,
+          "game_bootstrap_95_percent_interval": [
+            -0.0018939253952702409,
+            -0.001110748207930239
+          ]
+        },
+        "known_raw_minus_v1_raw": {
+          "mean_episode_brier_delta": -0.0015546242922294944,
+          "game_bootstrap_95_percent_interval": [
+            -0.0019489706569151282,
+            -0.001201184776552262
+          ]
+        },
+        "known_platt_minus_baseline": {
+          "mean_episode_brier_delta": -0.03733887548512975,
+          "game_bootstrap_95_percent_interval": [
+            -0.039572194708997505,
+            -0.03505975920482882
+          ]
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 25616,
+              "mean_prediction": 0.3289094773809793,
+              "observed_rate": 0.31488132417239223,
+              "brier": 0.18077875295085144,
+              "log_loss": 0.5321644635993416
+            },
+            "v1_platt": {
+              "n": 25616,
+              "mean_prediction": 0.32449497724104753,
+              "observed_rate": 0.31488132417239223,
+              "brier": 0.1795848695914465,
+              "log_loss": 0.5288353656445036
+            },
+            "known_raw": {
+              "n": 25616,
+              "mean_prediction": 0.3288630055294065,
+              "observed_rate": 0.31488132417239223,
+              "brier": 0.17948674669631545,
+              "log_loss": 0.5286995495196759
+            },
+            "known_platt": {
+              "n": 25616,
+              "mean_prediction": 0.3239786711817029,
+              "observed_rate": 0.31488132417239223,
+              "brier": 0.1783472796728057,
+              "log_loss": 0.5255725667458551
+            },
+            "baseline": {
+              "n": 25616,
+              "mean_prediction": 0.32286074686835514,
+              "observed_rate": 0.31488132417239223,
+              "brier": 0.21579474704642038,
+              "log_loss": 0.6230970265230499
+            }
+          }
+        },
+        {
+          "fold": 1,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 24816,
+              "mean_prediction": 0.33034197848434,
+              "observed_rate": 0.3314796905222437,
+              "brier": 0.18343885458525597,
+              "log_loss": 0.5371854097541003
+            },
+            "v1_platt": {
+              "n": 24816,
+              "mean_prediction": 0.32283054797572913,
+              "observed_rate": 0.3314796905222437,
+              "brier": 0.1824227012541116,
+              "log_loss": 0.5343778334114767
+            },
+            "known_raw": {
+              "n": 24816,
+              "mean_prediction": 0.330215478935738,
+              "observed_rate": 0.3314796905222437,
+              "brier": 0.18234985824963018,
+              "log_loss": 0.534097653284688
+            },
+            "known_platt": {
+              "n": 24816,
+              "mean_prediction": 0.3221753062044635,
+              "observed_rate": 0.3314796905222437,
+              "brier": 0.18142759413948278,
+              "log_loss": 0.5315276063395247
+            },
+            "baseline": {
+              "n": 24816,
+              "mean_prediction": 0.31880233246351525,
+              "observed_rate": 0.3314796905222437,
+              "brier": 0.2217616207008612,
+              "log_loss": 0.6355890718179944
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 26844,
+              "mean_prediction": 0.32842575274383473,
+              "observed_rate": 0.31511697213530027,
+              "brier": 0.18396775019025663,
+              "log_loss": 0.540384796358768
+            },
+            "v1_platt": {
+              "n": 26844,
+              "mean_prediction": 0.32335865846854367,
+              "observed_rate": 0.31511697213530027,
+              "brier": 0.1832151643525206,
+              "log_loss": 0.5385182752640476
+            },
+            "known_raw": {
+              "n": 26844,
+              "mean_prediction": 0.3286017433739851,
+              "observed_rate": 0.31511697213530027,
+              "brier": 0.18246728667743264,
+              "log_loss": 0.5363906298584179
+            },
+            "known_platt": {
+              "n": 26844,
+              "mean_prediction": 0.3232556110370283,
+              "observed_rate": 0.31511697213530027,
+              "brier": 0.18171526673225932,
+              "log_loss": 0.5345353757817639
+            },
+            "baseline": {
+              "n": 26844,
+              "mean_prediction": 0.32289511970620877,
+              "observed_rate": 0.31511697213530027,
+              "brier": 0.21587876558726057,
+              "log_loss": 0.6232727807472602
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 25347,
+              "mean_prediction": 0.3278605823901229,
+              "observed_rate": 0.32528504359490273,
+              "brier": 0.18464772554152814,
+              "log_loss": 0.5399832516587987
+            },
+            "v1_platt": {
+              "n": 25347,
+              "mean_prediction": 0.3210257349129545,
+              "observed_rate": 0.32528504359490273,
+              "brier": 0.18405978070790943,
+              "log_loss": 0.5386883221978862
+            },
+            "known_raw": {
+              "n": 25347,
+              "mean_prediction": 0.3294065996147528,
+              "observed_rate": 0.32528504359490273,
+              "brier": 0.1822051932218374,
+              "log_loss": 0.5333436114011517
+            },
+            "known_platt": {
+              "n": 25347,
+              "mean_prediction": 0.3224237080749648,
+              "observed_rate": 0.32528504359490273,
+              "brier": 0.18165869550991173,
+              "log_loss": 0.5320891626947958
+            },
+            "baseline": {
+              "n": 25347,
+              "mean_prediction": 0.32026800343284395,
+              "observed_rate": 0.32528504359490273,
+              "brier": 0.21949985470031955,
+              "log_loss": 0.630846831606635
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "train_games": 400,
+          "test_games": 100,
+          "metrics": {
+            "v1_raw": {
+              "n": 25260,
+              "mean_prediction": 0.3227605549481213,
+              "observed_rate": 0.3201900237529691,
+              "brier": 0.1846557279811538,
+              "log_loss": 0.5398072277939231
+            },
+            "v1_platt": {
+              "n": 25260,
+              "mean_prediction": 0.3146277404773937,
+              "observed_rate": 0.3201900237529691,
+              "brier": 0.1842494219874225,
+              "log_loss": 0.5387125720592525
+            },
+            "known_raw": {
+              "n": 25260,
+              "mean_prediction": 0.3230803473467542,
+              "observed_rate": 0.3201900237529691,
+              "brier": 0.18328583759013622,
+              "log_loss": 0.5358848321443487
+            },
+            "known_platt": {
+              "n": 25260,
+              "mean_prediction": 0.31449144004680984,
+              "observed_rate": 0.3201900237529691,
+              "brier": 0.18299957442948628,
+              "log_loss": 0.5350747223075412
+            },
+            "baseline": {
+              "n": 25260,
+              "mean_prediction": 0.32152636348568875,
+              "observed_rate": 0.3201900237529691,
+              "brier": 0.21767015824595626,
+              "log_loss": 0.6270167052664729
+            }
+          }
+        }
+      ]
+    }
+  }
+}

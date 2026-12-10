@@ -1,0 +1,125 @@
+"""Local spectator UI for the simplified 2v2 Sanguosha game.
+
+Run from repository root: python -B -m viewer.server
+"""
+from __future__ import annotations
+import json, random, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+from sgs2v2.engine import Game
+from sgs2v2.heuristic_agent import HeuristicAgent, observe_beliefs
+from sgs2v2.belief_rollout_agent import BeliefRolloutAgent
+from sgs2v2.belief_search_agent import BeliefSearchAgent
+
+ROOT=Path(__file__).resolve().parent
+CARD={"kill":"Kill","dodge":"Dodge","peach":"Peach","draw2":"Draw Two","dismantle":"Dismantle","steal":"Steal","weapon":"Weapon","offensive_horse":"Offensive Horse","defensive_horse":"Defensive Horse"}
+PHASE={"play":"Play phase","discard":"Discard phase","respond_dodge":"Respond to Kill (Dodge)","dying_self":"Rescue yourself","dying_ally":"Rescue teammate"}
+KIND={"use_kill":"Play Kill","use_peach":"Play Peach","use_draw2":"Play Draw Two","use_dismantle":"Play Dismantle","use_steal":"Play Steal","equip":"Equip","end_play":"End play phase","discard":"Discard cards","play_dodge":"Play Dodge","play_rescue_peach":"Rescue with Peach","pass":"Pass"}
+ALGO={
+"heuristic":{"name":"Heuristic action scoring + probability inference","steps":["1. Read only the acting player's hand, public HP/equipment/hand counts, discard pile, and visible history.","2. Estimate unseen card probabilities under the selected information mode: deck prior; visible card depletion; or visible depletion plus known cards from history.","3. Enumerate every legal action supplied by the rules engine. Range, phase, and response legality are enforced by the engine.","4. Assign each legal action a hand-designed weighted utility: damage, low-HP/finishing and rescue chances, Dodge probability, card draw, disruption, equipment, and card conservation.","5. Choose the highest-scoring action; ties are broken deterministically by legal-action order.","This is a hand-coded heuristic, not a gradient-trained policy. Probabilities inform scores; no forward search is used." ]},
+"search":{"name":"Hidden-hand sampling + team minimax search (alpha-beta)","steps":["1. Reconstruct the unseen card pool from the acting player's observation; sample possible hidden hands using hand counts and known-card history. The agent never reads actual opponents' hands.","2. For each sampled world, search every legal root action. Each depth unit is one real decision node. The acting team maximizes its score; the opposing team minimizes it.","3. Alpha-beta pruning skips branches that cannot change the current minimax result.","4. At the depth limit or a terminal state, evaluate the leaf using the selected function: HP only, HP plus material, or tactical factors.","5. Average each root action's leaf value across sampled worlds and play the action with the highest mean.","This is sampled-world full-width minimax with alpha-beta, not MCTS. Search uses only observation-compatible sampled states." ]},
+"rollout":{"name":"Belief sampling + random complete-game rollouts", "steps":["1. Sample possible hidden hands using only the current player's observation.","2. Try each legal root action in each sampled world.","3. After that root action, every seat repeatedly chooses uniformly at random from legal actions until game end or a safety limit.","4. Average terminal team score (win=1, draw=0.5, loss=0) for each candidate; choose the highest mean.","The continuation policy is random. There is no heuristic policy, tree reuse, or UCT selection; this is not MCTS." ]},
+"random":{"name":"Uniform random legal-action baseline","steps":["1. Ask the rules engine for all legal actions.","2. Select one legal action uniformly at random. No hidden-card inference, action scoring, or future search is used.","3. The rules engine applies all effects, range limits, responses, and victory conditions."]}}
+
+def spec(cfg):
+ d=dict(ALGO[cfg['kind']])
+ if cfg['kind']=='heuristic':d['settings']=[{'deck_prior':'Belief: deck composition + hidden hand sizes','state_only':'Belief: visible card depletion + hidden hand sizes','history_plus_state':'Belief: visible depletion + known cards from visible history'}[cfg['inference']], 'Default hand-coded heuristic weights']
+ elif cfg['kind']=='search':d['settings']=[f"Depth: {cfg['depth']} decision nodes",f"Sampled worlds per decision: {cfg['samples']}",f"Leaf evaluator: { {'hp_only':'HP only','material':'HP + cards/equipment','tactical':'HP + material + tactical factors'}[cfg['evaluator']] }"]
+ elif cfg['kind']=='rollout':d['settings']=[f"Sampled worlds / random continuations: {cfg['samples']} per root action"]
+ return d
+
+def make_agent(c,seed):
+ if c['kind']=='heuristic':return HeuristicAgent(inference_mode=c['inference'])
+ if c['kind']=='search':return BeliefSearchAgent(depth=c['depth'],samples=c['samples'],seed=seed,evaluator=c['evaluator'])
+ if c['kind']=='rollout':return BeliefRolloutAgent(samples=c['samples'],seed=seed,decision_cap=3000)
+ return None
+
+def default_config(kind='heuristic'):return {'kind':kind,'inference':'history_plus_state','depth':2,'samples':4,'evaluator':'material'}
+STATE={'game':None,'seed':None,'configs':None,'agents':None,'events':[],'last_decision':None}
+LOCK=threading.RLock()
+
+def action_text(a):
+ if a is None:return '-'
+ text=KIND.get(a['type'],a['type'])
+ if 'target' in a:text+=f" -> Seat {a['target']+1}"
+ if a.get('choice'):text+=f" ({CARD.get(a['choice'],a['choice'])})"
+ if a.get('cards'):text+=' ('+', '.join(CARD.get(x,x) for x in a['cards'])+')'
+ if a.get('slot'):text+=f" ({a['slot'].replace('_',' ').title()})"
+ return text
+
+def add_event(e):STATE['events'].append(e);STATE['events']=STATE['events'][-300:]
+
+def start_game(payload):
+ seed=int(payload.get('seed',random.randrange(1,2**31)))
+ cfgs={'0':dict(payload.get('team0') or default_config('heuristic')),'1':dict(payload.get('team1') or default_config('search'))}
+ for cfg in cfgs.values():
+  if cfg['kind'] not in ALGO:raise ValueError('Unknown agent type')
+  cfg['depth']=max(1,min(4,int(cfg.get('depth',2))));cfg['samples']=max(1,min(32,int(cfg.get('samples',4))))
+  if cfg['kind']=='heuristic' and cfg.get('inference') not in ('deck_prior','state_only','history_plus_state'):raise ValueError('Unknown inference mode')
+  if cfg['kind']=='search' and cfg.get('evaluator') not in ('hp_only','material','tactical'):raise ValueError('Unknown leaf evaluator')
+ agents={t:make_agent(c,seed+int(t)*1009) for t,c in cfgs.items()}
+ STATE.update(game=Game(seed),seed=seed,configs=cfgs,agents=agents,events=[],last_decision=None)
+ add_event({'text':f'New game started (seed {seed})','kind':'system'})
+
+def decision_details(game,seat,cfg,agent,action):
+ obs=game.observe(seat);d={'action':action_text(action),'legal_actions':len(obs['legal_actions'])}
+ if cfg['kind']=='heuristic':
+  beliefs=observe_beliefs(obs,agent.calibrator,agent.inference_mode)
+  ranked=[{'action':action_text(a),'score':round(agent.score_action(obs,a,beliefs),3),'chosen':a==action} for a in obs['legal_actions']]
+  d['ranked_actions']=sorted(ranked,key=lambda x:(-x['score'],x['action']))[:12]
+  d['beliefs']=[{'seat':s+1,'cards':{CARD.get(c,c):round(p,3) for c,p in probs.items()}} for s,probs in beliefs.items()]
+ elif cfg['kind']=='search':
+  diag=agent.diagnostics();d['ranked_actions']=[{'action':action_text(x['action']),'score':round(x['value'],3),'chosen':x['action']==action} for x in sorted(diag['scores'],key=lambda x:-x['value'])[:12]]
+  st=diag['stats'];d['stats']={'Nodes':st['nodes'],'Sampled worlds':st['worlds'],'Pruned branches':st['cutoffs'],'Seconds':round(st['elapsed_seconds'],3)}
+ elif cfg['kind']=='rollout':d['note']='Rollout baseline currently exposes the selected action, but not per-candidate rollout diagnostics.'
+ return d
+
+def step_game():
+ g=STATE['game']
+ if g is None:start_game({});g=STATE['game']
+ if g.terminal:return
+ seat=g.current;team=str(g.players[seat]['team']);cfg=STATE['configs'][team];agent=STATE['agents'][team];obs=g.observe(seat)
+ if cfg['kind']=='random':action=g.policy_rng.choice(obs['legal_actions'])
+ elif cfg['kind']=='rollout':action=agent.choose_action(g,seat)
+ else:action=agent.choose_action(obs)
+ details=decision_details(g,seat,cfg,agent,action);phase=g.phase;g.step(action)
+ text=f"Seat {seat+1} ({'Red' if team=='0' else 'Blue'} team, {PHASE.get(phase,phase)}): {action_text(action)}"
+ event={'text':text,'kind':'action','seat':seat,'details':details};add_event(event);STATE['last_decision']=event
+ if g.terminal:add_event({'text':('Red' if g.winner==0 else 'Blue')+' team wins','kind':'result'})
+
+def snapshot():
+ g=STATE['game']
+ if g is None:start_game({});g=STATE['game']
+ current=None if g.terminal else g.current;players=[]
+ for p in g.players:
+  players.append({'seat':p['seat'],'team':p['team'],'hp':p['hp'],'alive':p['alive'],'hand':[CARD.get(c,c) for c in p['hand']],'equipment':{k:v for k,v in p['equipment'].items()},'current':p['seat']==current})
+ teams={t:{'spec':spec(STATE['configs'][str(t)]),'config':STATE['configs'][str(t)]} for t in (0,1)}
+ return {'seed':STATE['seed'],'turn':g.turn_count,'phase':PHASE.get(g.phase,g.phase),'current':current,'terminal':g.terminal,'winner':g.winner,'players':players,'deck_count':len(g.deck),'discard':[CARD.get(c,c) for c in g.discard_pile],'teams':teams,'events':STATE['events'],'last_decision':STATE['last_decision'],'spectator_note':'Spectator mode reveals all hands for human observation. Agents still receive only their own hand and public information.'}
+
+class Handler(BaseHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def send(self,code,body,ctype='application/json; charset=utf-8'):
+  data=body if isinstance(body,bytes) else body.encode('utf-8');self.send_response(code);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(data)
+ def do_GET(self):
+  path=urlparse(self.path).path
+  if path=='/':return self.send(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+  if path=='/api/state':
+   with LOCK:return self.send(200,json.dumps(snapshot(),ensure_ascii=True))
+  return self.send(404,'Not found','text/plain; charset=utf-8')
+ def do_POST(self):
+  try:
+   size=int(self.headers.get('Content-Length',0));payload=json.loads(self.rfile.read(size) or b'{}')
+   with LOCK:
+    if self.path=='/api/new':start_game(payload)
+    elif self.path=='/api/step':step_game()
+    else:return self.send(404,'Not found','text/plain; charset=utf-8')
+    return self.send(200,json.dumps(snapshot(),ensure_ascii=True))
+  except Exception as exc:return self.send(400,json.dumps({'error':str(exc)}),'application/json; charset=utf-8')
+class Server(ThreadingHTTPServer):daemon_threads=True
+def main():
+ server=Server(('127.0.0.1',8765),Handler);print('2v2 Sanguosha spectator UI: http://127.0.0.1:8765/',flush=True)
+ try:server.serve_forever()
+ except KeyboardInterrupt:pass
+ finally:server.server_close()
+if __name__=='__main__':main()

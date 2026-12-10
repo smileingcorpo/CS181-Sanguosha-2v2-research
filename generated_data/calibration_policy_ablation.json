@@ -1,0 +1,33 @@
+{
+  "seed_start": 150000,
+  "games_per_side": 150,
+  "opponents": {
+    "balanced": {
+      "calibrated_score": 0.5,
+      "raw_score": 0.49666666666666665,
+      "paired_calibrated_minus_raw": 0.0033333333333333335,
+      "seed_block_95_ci": [
+        -0.02,
+        0.03
+      ]
+    },
+    "aggressive": {
+      "calibrated_score": 0.5366666666666666,
+      "raw_score": 0.5466666666666666,
+      "paired_calibrated_minus_raw": -0.01,
+      "seed_block_95_ci": [
+        -0.03666666666666667,
+        0.016666666666666666
+      ]
+    },
+    "defensive": {
+      "calibrated_score": 0.5233333333333333,
+      "raw_score": 0.5,
+      "paired_calibrated_minus_raw": 0.023333333333333334,
+      "seed_block_95_ci": [
+        0.0,
+        0.05
+      ]
+    }
+  }
+}

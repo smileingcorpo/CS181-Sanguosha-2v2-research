@@ -1,0 +1,35 @@
+{
+  "unseen_counts": {
+    "kill": 22,
+    "dodge": 11,
+    "peach": 8,
+    "draw2": 4,
+    "dismantle": 4,
+    "steal": 4,
+    "weapon": 2,
+    "offensive_horse": 2,
+    "defensive_horse": 2
+  },
+  "hand_sizes": {
+    "1": 4,
+    "2": 4,
+    "3": 4
+  },
+  "known_by_seat": {},
+  "target_seats": [
+    1,
+    2
+  ],
+  "candidates": [
+    {
+      "id": "attack_enemy_1",
+      "target_seat": 1,
+      "response_card": "dodge",
+      "value_if_response": -1.0,
+      "value_if_no_response": 1.0
+    }
+  ],
+  "p_uses_if_holding": {
+    "attack_enemy_1": 0.8
+  }
+}

@@ -1,0 +1,265 @@
+[
+  {
+    "depth": 1,
+    "snapshot": 0,
+    "action": {
+      "type": "use_steal",
+      "target": 1,
+      "choice": "random_hand"
+    },
+    "nodes": 6,
+    "edges": 6,
+    "leaves": 6,
+    "terminals": 0,
+    "cutoffs": 0,
+    "max_depth_reached": 1,
+    "root_actions": 3,
+    "worlds": 2,
+    "elapsed_seconds": 0.0030338000506162643,
+    "cpu_seconds": 0.0
+  },
+  {
+    "depth": 1,
+    "snapshot": 1,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 8,
+    "edges": 8,
+    "leaves": 8,
+    "terminals": 0,
+    "cutoffs": 0,
+    "max_depth_reached": 1,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.004164300044067204,
+    "cpu_seconds": 0.0
+  },
+  {
+    "depth": 1,
+    "snapshot": 2,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 8,
+    "edges": 8,
+    "leaves": 8,
+    "terminals": 0,
+    "cutoffs": 0,
+    "max_depth_reached": 1,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.0038293000543490052,
+    "cpu_seconds": 0.0
+  },
+  {
+    "depth": 2,
+    "snapshot": 0,
+    "action": {
+      "type": "use_steal",
+      "target": 1,
+      "choice": "random_hand"
+    },
+    "nodes": 20,
+    "edges": 20,
+    "leaves": 14,
+    "terminals": 0,
+    "cutoffs": 0,
+    "max_depth_reached": 2,
+    "root_actions": 3,
+    "worlds": 2,
+    "elapsed_seconds": 0.009898599935695529,
+    "cpu_seconds": 0.015625
+  },
+  {
+    "depth": 2,
+    "snapshot": 1,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 36,
+    "edges": 36,
+    "leaves": 28,
+    "terminals": 0,
+    "cutoffs": 0,
+    "max_depth_reached": 2,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.015433000051416457,
+    "cpu_seconds": 0.015625
+  },
+  {
+    "depth": 2,
+    "snapshot": 2,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 40,
+    "edges": 40,
+    "leaves": 32,
+    "terminals": 0,
+    "cutoffs": 0,
+    "max_depth_reached": 2,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.01824449992273003,
+    "cpu_seconds": 0.0
+  },
+  {
+    "depth": 3,
+    "snapshot": 0,
+    "action": {
+      "type": "use_kill",
+      "target": 1
+    },
+    "nodes": 62,
+    "edges": 62,
+    "leaves": 42,
+    "terminals": 0,
+    "cutoffs": 3,
+    "max_depth_reached": 3,
+    "root_actions": 3,
+    "worlds": 2,
+    "elapsed_seconds": 0.028163000009953976,
+    "cpu_seconds": 0.03125
+  },
+  {
+    "depth": 3,
+    "snapshot": 1,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 100,
+    "edges": 100,
+    "leaves": 64,
+    "terminals": 0,
+    "cutoffs": 4,
+    "max_depth_reached": 3,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.04195149999577552,
+    "cpu_seconds": 0.046875
+  },
+  {
+    "depth": 3,
+    "snapshot": 2,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 130,
+    "edges": 130,
+    "leaves": 90,
+    "terminals": 0,
+    "cutoffs": 9,
+    "max_depth_reached": 3,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.07928539998829365,
+    "cpu_seconds": 0.078125
+  },
+  {
+    "depth": 4,
+    "snapshot": 0,
+    "action": {
+      "type": "use_kill",
+      "target": 1
+    },
+    "nodes": 226,
+    "edges": 226,
+    "leaves": 164,
+    "terminals": 0,
+    "cutoffs": 9,
+    "max_depth_reached": 4,
+    "root_actions": 3,
+    "worlds": 2,
+    "elapsed_seconds": 0.10405120009090751,
+    "cpu_seconds": 0.09375
+  },
+  {
+    "depth": 4,
+    "snapshot": 1,
+    "action": {
+      "type": "use_kill",
+      "target": 2
+    },
+    "nodes": 206,
+    "edges": 206,
+    "leaves": 106,
+    "terminals": 0,
+    "cutoffs": 38,
+    "max_depth_reached": 4,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.09016200003679842,
+    "cpu_seconds": 0.09375
+  },
+  {
+    "depth": 4,
+    "snapshot": 2,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 363,
+    "edges": 363,
+    "leaves": 234,
+    "terminals": 0,
+    "cutoffs": 36,
+    "max_depth_reached": 4,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.16593639994971454,
+    "cpu_seconds": 0.171875
+  },
+  {
+    "depth": 5,
+    "snapshot": 0,
+    "action": {
+      "type": "use_kill",
+      "target": 1
+    },
+    "nodes": 755,
+    "edges": 755,
+    "leaves": 531,
+    "terminals": 0,
+    "cutoffs": 50,
+    "max_depth_reached": 5,
+    "root_actions": 3,
+    "worlds": 2,
+    "elapsed_seconds": 0.3531784999649972,
+    "cpu_seconds": 0.3125
+  },
+  {
+    "depth": 5,
+    "snapshot": 1,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 399,
+    "edges": 399,
+    "leaves": 189,
+    "terminals": 0,
+    "cutoffs": 93,
+    "max_depth_reached": 5,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.17793190001975745,
+    "cpu_seconds": 0.171875
+  },
+  {
+    "depth": 5,
+    "snapshot": 2,
+    "action": {
+      "type": "use_peach"
+    },
+    "nodes": 1036,
+    "edges": 1036,
+    "leaves": 677,
+    "terminals": 0,
+    "cutoffs": 156,
+    "max_depth_reached": 5,
+    "root_actions": 4,
+    "worlds": 2,
+    "elapsed_seconds": 0.4478969000047073,
+    "cpu_seconds": 0.421875
+  }
+]

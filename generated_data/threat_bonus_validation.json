@@ -1,0 +1,97 @@
+{
+  "seed_start": 70000,
+  "games_per_side": 100,
+  "opponents": {
+    "balanced": {
+      "no_threat_bonus": {
+        "score_rate": 0.5,
+        "games": 200
+      },
+      "tuned_0.25": {
+        "score_rate": 0.5,
+        "games": 200
+      },
+      "paired_delta_tuned_minus_zero": {
+        "mean": 0.0,
+        "seed_block_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "aggressive": {
+      "no_threat_bonus": {
+        "score_rate": 0.495,
+        "games": 200
+      },
+      "tuned_0.25": {
+        "score_rate": 0.495,
+        "games": 200
+      },
+      "paired_delta_tuned_minus_zero": {
+        "mean": 0.0,
+        "seed_block_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "defensive": {
+      "no_threat_bonus": {
+        "score_rate": 0.515,
+        "games": 200
+      },
+      "tuned_0.25": {
+        "score_rate": 0.515,
+        "games": 200
+      },
+      "paired_delta_tuned_minus_zero": {
+        "mean": 0.0,
+        "seed_block_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "parameters": {
+    "no_threat_bonus": {
+      "kill_damage": 2.0,
+      "low_hp_bonus": 2.8,
+      "kill_finish_bonus": 3.0,
+      "dodge_damage": 2.7,
+      "forced_dodge_value": 0.95,
+      "peach_heal": 1.7,
+      "peach_critical_bonus": 2.4,
+      "draw_card_value": 1.45,
+      "draw2_bonus": 0.4,
+      "hand_disruption": 0.85,
+      "threat_target_bonus": 0,
+      "steal_gain": 1.0,
+      "equip_weapon": 1.3,
+      "equip_offhorse": 1.0,
+      "equip_defhorse": 1.1,
+      "conserve_dodge": 0.35,
+      "risk_aversion": 1.0
+    },
+    "tuned_0.25": {
+      "kill_damage": 2.0,
+      "low_hp_bonus": 2.8,
+      "kill_finish_bonus": 3.0,
+      "dodge_damage": 2.7,
+      "forced_dodge_value": 0.95,
+      "peach_heal": 1.7,
+      "peach_critical_bonus": 2.4,
+      "draw_card_value": 1.45,
+      "draw2_bonus": 0.4,
+      "hand_disruption": 0.85,
+      "threat_target_bonus": 0.25,
+      "steal_gain": 1.0,
+      "equip_weapon": 1.3,
+      "equip_offhorse": 1.0,
+      "equip_defhorse": 1.1,
+      "conserve_dodge": 0.35,
+      "risk_aversion": 1.0
+    }
+  }
+}

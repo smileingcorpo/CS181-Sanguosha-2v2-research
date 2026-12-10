@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "method": "Platt calibration over exact-known-card-conditioned hypergeometric belief",
+  "source_policy": "F:\\sgs2v2_research_data\\probability_policy_v3.jsonl",
+  "source_audit": "F:\\sgs2v2_research_data\\probability_audit_v3.jsonl",
+  "games": 500,
+  "policy_decision_rows": 73799,
+  "warning": "Fitted using all source games; evaluate generalization only with grouped holdout/cross-validation. Audit labels are training-only and must never enter live observations.",
+  "cards": {
+    "dodge": {
+      "scale": 0.8416488056066752,
+      "bias": 0.26697653461436754,
+      "training_examples": 127883
+    },
+    "peach": {
+      "scale": 1.237748823530803,
+      "bias": 0.0945079420290136,
+      "training_examples": 127883
+    }
+  }
+}

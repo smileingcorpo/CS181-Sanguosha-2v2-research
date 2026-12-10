@@ -1,0 +1,28 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets and editor/system files
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime output
+*.log
+*.tmp
+
+# Keep compact top-level experiment reports/models, not raw datasets,
+# per-game checkpoints, process locks, or frozen source copies.
+/generated_data/**
+!/generated_data/*.json

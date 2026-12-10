@@ -1,0 +1,24 @@
+{
+  "games": 200,
+  "seed_start": 85000,
+  "decision_samples": 23736,
+  "results": {
+    "team_0_wins": 85,
+    "team_1_wins": 115
+  },
+  "average_turns": 47.06,
+  "action_counts": {
+    "equip": 1612,
+    "use_kill": 7229,
+    "discard": 2739,
+    "use_steal": 1396,
+    "use_dismantle": 1703,
+    "use_peach": 1822,
+    "end_play": 2143,
+    "use_draw2": 1733,
+    "play_rescue_peach": 495,
+    "play_dodge": 2864
+  },
+  "policy_data": "generated_data\\agent_policy_domain_holdout.jsonl",
+  "audit_data": "generated_data\\agent_audit_domain_holdout.jsonl"
+}

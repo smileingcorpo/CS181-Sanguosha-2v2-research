@@ -1,0 +1,518 @@
+{
+  "evaluation": "episode_grouped_k_fold_cross_validation",
+  "games_total": 100,
+  "policy_decision_rows": 15458,
+  "folds": 5,
+  "split_seed": 2026,
+  "audit_used_for": "offline calibration fitting/evaluation only; never policy observation",
+  "cards": {
+    "dodge": {
+      "samples": 26918,
+      "out_of_fold_raw": {
+        "n": 26918,
+        "mean_prediction": 0.47290267793801805,
+        "observed_rate": 0.5466230774946133,
+        "brier": 0.21836015283562824,
+        "log_loss": 0.6206113581742393
+      },
+      "out_of_fold_calibrated": {
+        "n": 26918,
+        "mean_prediction": 0.5466581214845255,
+        "observed_rate": 0.5466230774946133,
+        "brier": 0.2128823245897109,
+        "log_loss": 0.6076827559549958
+      },
+      "out_of_fold_train_prevalence_baseline": {
+        "n": 26918,
+        "mean_prediction": 0.5466127260147017,
+        "observed_rate": 0.5466230774946133,
+        "brier": 0.2478739188748179,
+        "log_loss": 0.6888895357368642
+      },
+      "paired_game_bootstrap_brier_deltas": {
+        "calibrated_minus_raw": {
+          "mean_episode_brier_delta": -0.005586923275884112,
+          "game_bootstrap_95_percent_interval": [
+            -0.008072581870461336,
+            -0.002980762335087052
+          ]
+        },
+        "calibrated_minus_baseline": {
+          "mean_episode_brier_delta": -0.03534851351495547,
+          "game_bootstrap_95_percent_interval": [
+            -0.039874467995077,
+            -0.030669802233830423
+          ]
+        }
+      },
+      "folds_detail": [
+        {
+          "fold": 0,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            0.9469105896182215,
+            0.3553175234254306
+          ],
+          "raw": {
+            "n": 5228,
+            "mean_prediction": 0.472253062319021,
+            "observed_rate": 0.5369166029074216,
+            "brier": 0.2292972305205134,
+            "log_loss": 0.6437860753932844
+          },
+          "calibrated": {
+            "n": 5228,
+            "mean_prediction": 0.5479105834241869,
+            "observed_rate": 0.5369166029074216,
+            "brier": 0.22475011056356536,
+            "log_loss": 0.6323743231598412
+          },
+          "train_prevalence_baseline": {
+            "n": 5228,
+            "mean_prediction": 0.5489626556016949,
+            "observed_rate": 0.5369166029074216,
+            "brier": 0.24878227181527982,
+            "log_loss": 0.6907116165017118
+          }
+        },
+        {
+          "fold": 1,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            0.8936630000856501,
+            0.3425967207980664
+          ],
+          "raw": {
+            "n": 5423,
+            "mean_prediction": 0.4771173366072348,
+            "observed_rate": 0.5474829430204684,
+            "brier": 0.21842445749650716,
+            "log_loss": 0.6205479081279475
+          },
+          "calibrated": {
+            "n": 5423,
+            "mean_prediction": 0.550799864858633,
+            "observed_rate": 0.5474829430204684,
+            "brier": 0.21341986236632104,
+            "log_loss": 0.6079769035521754
+          },
+          "train_prevalence_baseline": {
+            "n": 5423,
+            "mean_prediction": 0.5464061409629802,
+            "observed_rate": 0.5474829430204684,
+            "brier": 0.24774652962478336,
+            "log_loss": 0.6886334578986513
+          }
+        },
+        {
+          "fold": 2,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            0.8744445481987463,
+            0.34570226840803686
+          ],
+          "raw": {
+            "n": 5473,
+            "mean_prediction": 0.46823586015565605,
+            "observed_rate": 0.5353553809610817,
+            "brier": 0.21476987917530146,
+            "log_loss": 0.6118312727696564
+          },
+          "calibrated": {
+            "n": 5473,
+            "mean_prediction": 0.5440425898847943,
+            "observed_rate": 0.5353553809610817,
+            "brier": 0.21024942366774702,
+            "log_loss": 0.6013611119547775
+          },
+          "train_prevalence_baseline": {
+            "n": 5473,
+            "mean_prediction": 0.549498717649832,
+            "observed_rate": 0.5353553809610817,
+            "brier": 0.24895003100976346,
+            "log_loss": 0.6910484092045182
+          }
+        },
+        {
+          "fold": 3,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            0.8559772423384878,
+            0.3381010521758008
+          ],
+          "raw": {
+            "n": 5475,
+            "mean_prediction": 0.48726619777224417,
+            "observed_rate": 0.5574429223744293,
+            "brier": 0.21016836002991365,
+            "log_loss": 0.604695246720688
+          },
+          "calibrated": {
+            "n": 5475,
+            "mean_prediction": 0.5602262120876468,
+            "observed_rate": 0.5574429223744293,
+            "brier": 0.20595455499539234,
+            "log_loss": 0.5944479466968032
+          },
+          "train_prevalence_baseline": {
+            "n": 5475,
+            "mean_prediction": 0.5438604672854029,
+            "observed_rate": 0.5574429223744293,
+            "brier": 0.24688479375534259,
+            "log_loss": 0.6869056778845313
+          }
+        },
+        {
+          "fold": 4,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            0.8769297098851112,
+            0.31374226975312625
+          ],
+          "raw": {
+            "n": 5319,
+            "mean_prediction": 0.459261263973614,
+            "observed_rate": 0.555743560819703,
+            "brier": 0.21967090054041172,
+            "log_loss": 0.6233150215709823
+          },
+          "calibrated": {
+            "n": 5319,
+            "mean_prediction": 0.5299295941400617,
+            "observed_rate": 0.555743560819703,
+            "brier": 0.21050961408791483,
+            "log_loss": 0.6032413689528104
+          },
+          "train_prevalence_baseline": {
+            "n": 5319,
+            "mean_prediction": 0.5443770544932995,
+            "observed_rate": 0.555743560819703,
+            "brier": 0.24702185289321077,
+            "log_loss": 0.6871803759570743
+          }
+        }
+      ],
+      "calibrated_out_of_fold_bins": [
+        {
+          "range": "0.0-0.1",
+          "count": 977,
+          "mean_prediction": 0.000705635697201502,
+          "observed_rate": 0.0
+        },
+        {
+          "range": "0.1-0.2",
+          "count": 250,
+          "mean_prediction": 0.17047096282843938,
+          "observed_rate": 0.216
+        },
+        {
+          "range": "0.2-0.3",
+          "count": 1710,
+          "mean_prediction": 0.2623031133825446,
+          "observed_rate": 0.26783625730994154
+        },
+        {
+          "range": "0.3-0.4",
+          "count": 2113,
+          "mean_prediction": 0.3501745930780898,
+          "observed_rate": 0.3828679602460956
+        },
+        {
+          "range": "0.4-0.5",
+          "count": 4029,
+          "mean_prediction": 0.45385249556736096,
+          "observed_rate": 0.4628940183668404
+        },
+        {
+          "range": "0.5-0.6",
+          "count": 5745,
+          "mean_prediction": 0.5553362226091342,
+          "observed_rate": 0.5169712793733682
+        },
+        {
+          "range": "0.6-0.7",
+          "count": 7387,
+          "mean_prediction": 0.6494148381936465,
+          "observed_rate": 0.6539867334506566
+        },
+        {
+          "range": "0.7-0.8",
+          "count": 3324,
+          "mean_prediction": 0.7405626441207745,
+          "observed_rate": 0.7487966305655837
+        },
+        {
+          "range": "0.8-0.9",
+          "count": 986,
+          "mean_prediction": 0.8407653970870167,
+          "observed_rate": 0.8661257606490872
+        },
+        {
+          "range": "0.9-1.0",
+          "count": 397,
+          "mean_prediction": 0.9479806156847139,
+          "observed_rate": 0.9672544080604534
+        }
+      ]
+    },
+    "peach": {
+      "samples": 26918,
+      "out_of_fold_raw": {
+        "n": 26918,
+        "mean_prediction": 0.3331562737640897,
+        "observed_rate": 0.31369343933427446,
+        "brier": 0.1829132557427775,
+        "log_loss": 0.5373234120650879
+      },
+      "out_of_fold_calibrated": {
+        "n": 26918,
+        "mean_prediction": 0.31388970150604223,
+        "observed_rate": 0.31369343933427446,
+        "brier": 0.18198885241952975,
+        "log_loss": 0.5345540752303324
+      },
+      "out_of_fold_train_prevalence_baseline": {
+        "n": 26918,
+        "mean_prediction": 0.31369965643051523,
+        "observed_rate": 0.31369343933427446,
+        "brier": 0.21541071517969376,
+        "log_loss": 0.6223053748047797
+      },
+      "paired_game_bootstrap_brier_deltas": {
+        "calibrated_minus_raw": {
+          "mean_episode_brier_delta": -0.0009300741742469721,
+          "game_bootstrap_95_percent_interval": [
+            -0.0018318255885979196,
+            -1.2812440620983412e-05
+          ]
+        },
+        "calibrated_minus_baseline": {
+          "mean_episode_brier_delta": -0.03381171035397314,
+          "game_bootstrap_95_percent_interval": [
+            -0.03869144313092188,
+            -0.029170296370037187
+          ]
+        }
+      },
+      "folds_detail": [
+        {
+          "fold": 0,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            1.2939045932758784,
+            0.06873645633745076
+          ],
+          "raw": {
+            "n": 5228,
+            "mean_prediction": 0.33585376048878307,
+            "observed_rate": 0.30279265493496554,
+            "brier": 0.1820849823872432,
+            "log_loss": 0.5345500771553952
+          },
+          "calibrated": {
+            "n": 5228,
+            "mean_prediction": 0.3210312414488877,
+            "observed_rate": 0.30279265493496554,
+            "brier": 0.18121317650149973,
+            "log_loss": 0.5319481640438372
+          },
+          "train_prevalence_baseline": {
+            "n": 5228,
+            "mean_prediction": 0.31632088520057317,
+            "observed_rate": 0.30279265493496554,
+            "brier": 0.2112922760665173,
+            "log_loss": 0.6136384448120332
+          }
+        },
+        {
+          "fold": 1,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            1.2293503333880136,
+            0.02762939508022433
+          ],
+          "raw": {
+            "n": 5423,
+            "mean_prediction": 0.3253961362582048,
+            "observed_rate": 0.2974368430757883,
+            "brier": 0.1750073335066942,
+            "log_loss": 0.5186110542955161
+          },
+          "calibrated": {
+            "n": 5423,
+            "mean_prediction": 0.30713170175800164,
+            "observed_rate": 0.2974368430757883,
+            "brier": 0.17307789327972534,
+            "log_loss": 0.5122971876852993
+          },
+          "train_prevalence_baseline": {
+            "n": 5423,
+            "mean_prediction": 0.31779483600832853,
+            "observed_rate": 0.2974368430757883,
+            "brier": 0.20938261533312783,
+            "log_loss": 0.6096441116425149
+          }
+        },
+        {
+          "fold": 2,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            1.2880668917379121,
+            0.031744090485614274
+          ],
+          "raw": {
+            "n": 5473,
+            "mean_prediction": 0.32913493578353126,
+            "observed_rate": 0.3190206468116207,
+            "brier": 0.18658723111683378,
+            "log_loss": 0.5453836216988297
+          },
+          "calibrated": {
+            "n": 5473,
+            "mean_prediction": 0.30602246955306867,
+            "observed_rate": 0.3190206468116207,
+            "brier": 0.1862854316005913,
+            "log_loss": 0.5444106726024607
+          },
+          "train_prevalence_baseline": {
+            "n": 5473,
+            "mean_prediction": 0.3123338773607261,
+            "observed_rate": 0.3190206468116207,
+            "brier": 0.2172911866052261,
+            "log_loss": 0.6262327334267006
+          }
+        },
+        {
+          "fold": 3,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            1.2206059829500144,
+            0.008311020332273227
+          ],
+          "raw": {
+            "n": 5475,
+            "mean_prediction": 0.32750861742675386,
+            "observed_rate": 0.3097716894977169,
+            "brier": 0.17794485953497938,
+            "log_loss": 0.526937427181766
+          },
+          "calibrated": {
+            "n": 5475,
+            "mean_prediction": 0.305918273535668,
+            "observed_rate": 0.3097716894977169,
+            "brier": 0.17604276892149795,
+            "log_loss": 0.5212479036520458
+          },
+          "train_prevalence_baseline": {
+            "n": 5475,
+            "mean_prediction": 0.31469477218677255,
+            "observed_rate": 0.3097716894977169,
+            "brier": 0.21383742662662508,
+            "log_loss": 0.6189742186334953
+          }
+        },
+        {
+          "fold": 4,
+          "train_games": 80,
+          "test_games": 20,
+          "platt_parameters_logit_scale_and_bias": [
+            1.324109565023382,
+            0.05380029759383902
+          ],
+          "raw": {
+            "n": 5319,
+            "mean_prediction": 0.3483678673554139,
+            "observed_rate": 0.3395375070501974,
+            "brier": 0.19312162788123927,
+            "log_loss": 0.5615245496854536
+          },
+          "calibrated": {
+            "n": 5319,
+            "mean_prediction": 0.330060709294892,
+            "observed_rate": 0.3395375070501974,
+            "brier": 0.19353594668695717,
+            "log_loss": 0.5633619219710233
+          },
+          "train_prevalence_baseline": {
+            "n": 5319,
+            "mean_prediction": 0.3073290430112801,
+            "observed_rate": 0.3395375070501974,
+            "brier": 0.2252891735120763,
+            "log_loss": 0.6431206382797501
+          }
+        }
+      ],
+      "calibrated_out_of_fold_bins": [
+        {
+          "range": "0.0-0.1",
+          "count": 3840,
+          "mean_prediction": 0.04287136200720345,
+          "observed_rate": 0.045572916666666664
+        },
+        {
+          "range": "0.1-0.2",
+          "count": 3876,
+          "mean_prediction": 0.15187787601239042,
+          "observed_rate": 0.14963880288957687
+        },
+        {
+          "range": "0.2-0.3",
+          "count": 4909,
+          "mean_prediction": 0.24925507647758618,
+          "observed_rate": 0.2464860460378896
+        },
+        {
+          "range": "0.3-0.4",
+          "count": 5569,
+          "mean_prediction": 0.35001879894371557,
+          "observed_rate": 0.34386783982761715
+        },
+        {
+          "range": "0.4-0.5",
+          "count": 4927,
+          "mean_prediction": 0.4468484759107163,
+          "observed_rate": 0.45585549015628174
+        },
+        {
+          "range": "0.5-0.6",
+          "count": 2190,
+          "mean_prediction": 0.5403055147567302,
+          "observed_rate": 0.5470319634703197
+        },
+        {
+          "range": "0.6-0.7",
+          "count": 930,
+          "mean_prediction": 0.6418864359286358,
+          "observed_rate": 0.6526881720430108
+        },
+        {
+          "range": "0.7-0.8",
+          "count": 399,
+          "mean_prediction": 0.7434370385289881,
+          "observed_rate": 0.7368421052631579
+        },
+        {
+          "range": "0.8-0.9",
+          "count": 186,
+          "mean_prediction": 0.8433768020963996,
+          "observed_rate": 0.7311827956989247
+        },
+        {
+          "range": "0.9-1.0",
+          "count": 92,
+          "mean_prediction": 0.9541856386524049,
+          "observed_rate": 0.9021739130434783
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 2,
+  "method": "Platt calibrated all-card exact-known-card hypergeometric beliefs",
+  "source_games": 200,
+  "policy_decision_rows": 22566,
+  "cards": {
+    "kill": {
+      "scale": 0.37556537705304077,
+      "bias": -0.1540542764442619,
+      "training_examples": 37953
+    },
+    "dodge": {
+      "scale": 1.1114720700935443,
+      "bias": 0.3989055617198846,
+      "training_examples": 37953
+    },
+    "peach": {
+      "scale": 1.4855189429092244,
+      "bias": 0.6530199661978828,
+      "training_examples": 37953
+    },
+    "draw2": {
+      "scale": 1.0881043894414344,
+      "bias": -1.994075208673053,
+      "training_examples": 37953
+    },
+    "dismantle": {
+      "scale": 1.0484398034925,
+      "bias": -1.5428113663896534,
+      "training_examples": 37953
+    },
+    "steal": {
+      "scale": 0.8928899400390072,
+      "bias": -0.6762517914491978,
+      "training_examples": 37953
+    },
+    "weapon": {
+      "scale": 0.4465292974253423,
+      "bias": -0.6299288126519113,
+      "training_examples": 37953
+    },
+    "offensive_horse": {
+      "scale": 0.48118467496961814,
+      "bias": -1.776807306436636,
+      "training_examples": 37953
+    },
+    "defensive_horse": {
+      "scale": 0.5479622099236233,
+      "bias": -1.6924268558545825,
+      "training_examples": 37953
+    }
+  },
+  "warning": "For deployment only after validation on new games; audit labels must never enter acting observations."
+}

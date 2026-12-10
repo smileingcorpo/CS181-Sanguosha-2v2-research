@@ -1,0 +1,1621 @@
+{
+  "evaluation": "episode_grouped_k_fold_all_card_presence",
+  "games": 200,
+  "decision_rows": 22566,
+  "opponent_samples": 37953,
+  "folds": 5,
+  "seed": 20261201,
+  "cards": {
+    "kill": {
+      "samples": 37953,
+      "positive_rate": 0.47261086080151765,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.5844577805769434,
+          "observed_rate": 0.47261086080151765,
+          "brier": 0.23381724244383323,
+          "log_loss": 0.664740413709274
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.4727230971228224,
+          "observed_rate": 0.47261086080151765,
+          "brier": 0.20860701561580938,
+          "log_loss": 0.5846642057542274
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.4726596476849441,
+          "observed_rate": 0.47261086080151765,
+          "brier": 0.24930600011821336,
+          "log_loss": 0.6917587717456231
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.5856335005690378,
+              "observed_rate": 0.45742124933262146,
+              "brier": 0.24077942888368495,
+              "log_loss": 0.6837594703836094
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.47457653262141314,
+              "observed_rate": 0.45742124933262146,
+              "brier": 0.20901718182410245,
+              "log_loss": 0.5839280850866462
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.47634680411013264,
+              "observed_rate": 0.45742124933262146,
+              "brier": 0.24854522661524067,
+              "log_loss": 0.6902358785479684
+            }
+          },
+          "platt_scale": 0.38373738029427845,
+          "platt_bias": -0.14429321625655175
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.5917597184243782,
+              "observed_rate": 0.4888552559163456,
+              "brier": 0.22792841704005015,
+              "log_loss": 0.6475069432899734
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.4750148572601566,
+              "observed_rate": 0.4888552559163456,
+              "brier": 0.2077525600971389,
+              "log_loss": 0.5844525974615387
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.4687632393678169,
+              "observed_rate": 0.4888552559163456,
+              "brier": 0.250279483808285,
+              "log_loss": 0.6937081504784145
+            }
+          },
+          "platt_scale": 0.3663831443080785,
+          "platt_bias": -0.1594223581405973
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.5915878228156353,
+              "observed_rate": 0.4685391880289464,
+              "brier": 0.2366773798385778,
+              "log_loss": 0.676333546132947
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.478749109497313,
+              "observed_rate": 0.4685391880289464,
+              "brier": 0.20926743490201763,
+              "log_loss": 0.5859513801648539
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.47372483221479383,
+              "observed_rate": 0.4685391880289464,
+              "brier": 0.2490371082157835,
+              "log_loss": 0.6912202582549275
+            }
+          },
+          "platt_scale": 0.3790108303517834,
+          "platt_bias": -0.1462507558434969
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.5636006385514648,
+              "observed_rate": 0.47219983883964545,
+              "brier": 0.22499271927476508,
+              "log_loss": 0.6404361558471802
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.45928121605588484,
+              "observed_rate": 0.47219983883964545,
+              "brier": 0.20652486567642564,
+              "log_loss": 0.5800997286404479
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.4727111810403734,
+              "observed_rate": 0.47219983883964545,
+              "brier": 0.2492274125103015,
+              "log_loss": 0.6916012097821285
+            }
+          },
+          "platt_scale": 0.3697028759760476,
+          "platt_bias": -0.1615335917421044
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.589105142532941,
+              "observed_rate": 0.4768238082696866,
+              "brier": 0.2381664630870748,
+              "log_loss": 0.6738545545829848
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.4754114979789296,
+              "observed_rate": 0.4768238082696866,
+              "brier": 0.21035267106545524,
+              "log_loss": 0.5886865587610286
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.47155703415784606,
+              "observed_rate": 0.4768238082696866,
+              "brier": 0.24949060304642562,
+              "log_loss": 0.6921281604833137
+            }
+          },
+          "platt_scale": 0.380320298497717,
+          "platt_bias": -0.15925254316413792
+        }
+      ]
+    },
+    "dodge": {
+      "samples": 37953,
+      "positive_rate": 0.4805680710352278,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.4143043024245449,
+          "observed_rate": 0.4805680710352278,
+          "brier": 0.17835979981422734,
+          "log_loss": 0.5142525732491515
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.48053893793619296,
+          "observed_rate": 0.4805680710352278,
+          "brier": 0.17297905091511045,
+          "log_loss": 0.50156733387184
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.4806091580620364,
+          "observed_rate": 0.4805680710352278,
+          "brier": 0.24963865368093677,
+          "log_loss": 0.6924243470787187
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.42704423091608706,
+              "observed_rate": 0.4889215162840363,
+              "brier": 0.17547394906189653,
+              "log_loss": 0.5074225990548686
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.4953504284146984,
+              "observed_rate": 0.4889215162840363,
+              "brier": 0.17085984876846358,
+              "log_loss": 0.49596678741141204
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.4785135090772722,
+              "observed_rate": 0.4889215162840363,
+              "brier": 0.24998559381260096,
+              "log_loss": 0.6931186350348594
+            }
+          },
+          "platt_scale": 1.1080005427203272,
+          "platt_bias": 0.4053905991616056
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.41498255920843014,
+              "observed_rate": 0.4781232801320859,
+              "brier": 0.17165052316494828,
+              "log_loss": 0.49932496707736135
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.4816936839905643,
+              "observed_rate": 0.4781232801320859,
+              "brier": 0.16599707680885287,
+              "log_loss": 0.48652960138701423
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.48114714029647615,
+              "observed_rate": 0.4781232801320859,
+              "brier": 0.24953055285808035,
+              "log_loss": 0.6922080095803158
+            }
+          },
+          "platt_scale": 1.0780602566905009,
+          "platt_bias": 0.39457199181016067
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.4020597674445603,
+              "observed_rate": 0.4730773948239912,
+              "brier": 0.1782655051426116,
+              "log_loss": 0.5143717355752866
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.466397294962441,
+              "observed_rate": 0.4730773948239912,
+              "brier": 0.17204290259327185,
+              "log_loss": 0.4994011535806177
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.4826174496643927,
+              "observed_rate": 0.4730773948239912,
+              "brier": 0.24936618597689436,
+              "log_loss": 0.6918791632992614
+            }
+          },
+          "platt_scale": 1.1014513261435441,
+          "platt_bias": 0.388145054675781
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.41575005167735346,
+              "observed_rate": 0.4828095621810368,
+              "brier": 0.17948472734548035,
+              "log_loss": 0.5158979587283431
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.4806363404476486,
+              "observed_rate": 0.4828095621810368,
+              "brier": 0.17418176522623396,
+              "log_loss": 0.5034497523116208
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.4800209787917915,
+              "observed_rate": 0.4828095621810368,
+              "brier": 0.24971226504491456,
+              "log_loss": 0.6925716167936358
+            }
+          },
+          "platt_scale": 1.1295062129620212,
+          "platt_bias": 0.40087966192943736
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.41281464350845,
+              "observed_rate": 0.48051092968132736,
+              "brier": 0.18662637745228733,
+              "log_loss": 0.5335363416974919
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.47990833154625373,
+              "observed_rate": 0.48051092968132736,
+              "brier": 0.18157782057464608,
+              "log_loss": 0.5219647415610411
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.48058236437294183,
+              "observed_rate": 0.48051092968132736,
+              "brier": 0.24962018124103932,
+              "log_loss": 0.692387350585612
+            }
+          },
+          "platt_scale": 1.1415137286145598,
+          "platt_bias": 0.40562138882074206
+        }
+      ]
+    },
+    "peach": {
+      "samples": 37953,
+      "positive_rate": 0.3723552815324217,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.3106633324352394,
+          "observed_rate": 0.3723552815324217,
+          "brier": 0.16660256578889185,
+          "log_loss": 0.4849560838074868
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.3722946983104603,
+          "observed_rate": 0.3723552815324217,
+          "brier": 0.15734576191181388,
+          "log_loss": 0.4656230742382296
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.3722906533014115,
+          "observed_rate": 0.3723552815324217,
+          "brier": 0.2338921633378068,
+          "log_loss": 0.6605939066604246
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.316640573729087,
+              "observed_rate": 0.39842498665242926,
+              "brier": 0.172892761262987,
+              "log_loss": 0.49839817999763375
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.3775257500674977,
+              "observed_rate": 0.39842498665242926,
+              "brier": 0.15964855947303894,
+              "log_loss": 0.4711105542091823
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.36594333738227053,
+              "observed_rate": 0.39842498665242926,
+              "brier": 0.2407375742027595,
+              "log_loss": 0.6746151610289953
+            }
+          },
+          "platt_scale": 1.4794519861602073,
+          "platt_bias": 0.6233082540773537
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.30618240316494016,
+              "observed_rate": 0.37355531095211886,
+              "brier": 0.1693782641675906,
+              "log_loss": 0.49182650383717996
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.36506859006503545,
+              "observed_rate": 0.37355531095211886,
+              "brier": 0.15881658572933546,
+              "log_loss": 0.4691438212346629
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.37207104448424294,
+              "observed_rate": 0.37355531095211886,
+              "brier": 0.2340139436585317,
+              "log_loss": 0.6608255113328654
+            }
+          },
+          "platt_scale": 1.4755244161657681,
+          "platt_bias": 0.6368237275215554
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.31083255765317197,
+              "observed_rate": 0.3842757267263584,
+              "brier": 0.16645790103155594,
+              "log_loss": 0.4826430562359144
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.36638104173675123,
+              "observed_rate": 0.3842757267263584,
+              "brier": 0.15501610076333402,
+              "log_loss": 0.4591794259499727
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.36909395973149683,
+              "observed_rate": 0.3842757267263584,
+              "brier": 0.2368383786243411,
+              "log_loss": 0.6666107411992593
+            }
+          },
+          "platt_scale": 1.4926812639458547,
+          "platt_bias": 0.6328513419355197
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.30575835102107407,
+              "observed_rate": 0.3478377652430835,
+              "brier": 0.16205277691132952,
+              "log_loss": 0.4749381496073045
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.3697995394005808,
+              "observed_rate": 0.3478377652430835,
+              "brier": 0.1575598652298043,
+              "log_loss": 0.4663054321634551
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.3783393975153223,
+              "observed_rate": 0.3478377652430835,
+              "brier": 0.2277770038850336,
+              "log_loss": 0.6480981354916705
+            }
+          },
+          "platt_scale": 1.5126140018424254,
+          "platt_bias": 0.6964868133399581
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.3136826503929545,
+              "observed_rate": 0.3567289965762444,
+              "brier": 0.16235674796436847,
+              "log_loss": 0.477425040143083
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.3828453054018846,
+              "observed_rate": 0.3567289965762444,
+              "brier": 0.15595742996596046,
+              "log_loss": 0.46308860469265595
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.3762640403174761,
+              "observed_rate": 0.3567289965762444,
+              "brier": 0.22985503751193126,
+              "log_loss": 0.6523318207580181
+            }
+          },
+          "platt_scale": 1.468749425222391,
+          "platt_bias": 0.6759777728130502
+        }
+      ]
+    },
+    "draw2": {
+      "samples": 37953,
+      "positive_rate": 0.018101335862777648,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.11955803959883043,
+          "observed_rate": 0.018101335862777648,
+          "brier": 0.03572747910653031,
+          "log_loss": 0.1587904625964268
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.01808814668722272,
+          "observed_rate": 0.018101335862777648,
+          "brier": 0.01756269246199431,
+          "log_loss": 0.08038915957967475
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.018074095563540667,
+          "observed_rate": 0.018101335862777648,
+          "brier": 0.01778415361191556,
+          "log_loss": 0.09085524581246081
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.11645670696099691,
+              "observed_rate": 0.017485317672183663,
+              "brier": 0.03374798465815634,
+              "log_loss": 0.1525863840585403
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.01755718291703344,
+              "observed_rate": 0.017485317672183663,
+              "brier": 0.016727415195235046,
+              "log_loss": 0.07576530302686439
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.01825284790387832,
+              "observed_rate": 0.017485317672183663,
+              "brier": 0.017180170440741657,
+              "log_loss": 0.08810069892655781
+            }
+          },
+          "platt_scale": 1.0211281912499806,
+          "platt_bias": -2.081862113543787
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.12206159395193593,
+              "observed_rate": 0.013208585580627407,
+              "brier": 0.033490742802771534,
+              "log_loss": 0.15536849266108138
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.019767578355842606,
+              "observed_rate": 0.013208585580627407,
+              "brier": 0.013062279749598763,
+              "log_loss": 0.06428309223130801
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.019260224865572786,
+              "observed_rate": 0.013208585580627407,
+              "brier": 0.013070741185623496,
+              "log_loss": 0.07136136214053533
+            }
+          },
+          "platt_scale": 1.095008366744832,
+          "platt_bias": -1.9150372471725114
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.12089183717460683,
+              "observed_rate": 0.019992640745737766,
+              "brier": 0.03774310817209223,
+              "log_loss": 0.1634845007265851
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.01807430927973189,
+              "observed_rate": 0.019992640745737766,
+              "brier": 0.01938523023454294,
+              "log_loss": 0.08720853201390698
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.017583892617449925,
+              "observed_rate": 0.019992640745737766,
+              "brier": 0.019598737129292002,
+              "log_loss": 0.09817135250746006
+            }
+          },
+          "platt_scale": 1.1219262672881853,
+          "platt_bias": -1.9739551025611384
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.11831591999956349,
+              "observed_rate": 0.014101531023368252,
+              "brier": 0.03366530597473588,
+              "log_loss": 0.15361169077398681
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.01879654388503246,
+              "observed_rate": 0.014101531023368252,
+              "brier": 0.013927661878325568,
+              "log_loss": 0.06806878545628416
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.019077588750121936,
+              "observed_rate": 0.014101531023368252,
+              "brier": 0.01392743899666271,
+              "log_loss": 0.07482165129910479
+            }
+          },
+          "platt_scale": 1.1341514301126965,
+          "platt_bias": -1.882261641645118
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.12000756843542659,
+              "observed_rate": 0.02528311825125099,
+              "brier": 0.039679084219872436,
+              "log_loss": 0.1682245521422063
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.016324907557266476,
+              "observed_rate": 0.02528311825125099,
+              "brier": 0.02430145782183741,
+              "log_loss": 0.10512447602000478
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.016304884877629815,
+              "observed_rate": 0.02528311825125099,
+              "brier": 0.024724490857256927,
+              "log_loss": 0.12009629646545449
+            }
+          },
+          "platt_scale": 1.0683476867280484,
+          "platt_bias": -2.128382956705313
+        }
+      ]
+    },
+    "dismantle": {
+      "samples": 37953,
+      "positive_rate": 0.03198693120438437,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.12809065706743433,
+          "observed_rate": 0.03198693120438437,
+          "brier": 0.045637543639862374,
+          "log_loss": 0.18546677067048933
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.03198659702737489,
+          "observed_rate": 0.03198693120438437,
+          "brier": 0.029788342106937184,
+          "log_loss": 0.12332836936544753
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.031996302202770534,
+          "observed_rate": 0.03198693120438437,
+          "brier": 0.030965115623567473,
+          "log_loss": 0.14160447285726557
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.12190674924395073,
+              "observed_rate": 0.031366791243993594,
+              "brier": 0.04385875791672152,
+              "log_loss": 0.177553580364421
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.030412220820213907,
+              "observed_rate": 0.031366791243993594,
+              "brier": 0.029007785362309406,
+              "log_loss": 0.11972671938465093
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.03213945701060129,
+              "observed_rate": 0.031366791243993594,
+              "brier": 0.030383512663432744,
+              "log_loss": 0.13947130459605317
+            }
+          },
+          "platt_scale": 1.0546697850757447,
+          "platt_bias": -1.5412701435892515
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.1321776757602685,
+              "observed_rate": 0.035222894881673086,
+              "brier": 0.047645151639112204,
+              "log_loss": 0.19143767788227434
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.03258500378360028,
+              "observed_rate": 0.035222894881673086,
+              "brier": 0.03239751572967953,
+              "log_loss": 0.13071747452505222
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.03122046602575015,
+              "observed_rate": 0.035222894881673086,
+              "brier": 0.033998261994579455,
+              "log_loss": 0.15270756068417266
+            }
+          },
+          "platt_scale": 0.9994071174448876,
+          "platt_bias": -1.6226858777406132
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.12993497618254155,
+              "observed_rate": 0.03139948485220164,
+              "brier": 0.045568037570246474,
+              "log_loss": 0.18662254430922567
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.032829834174415415,
+              "observed_rate": 0.03139948485220164,
+              "brier": 0.029124822121158214,
+              "log_loss": 0.12181413755313399
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.032147651006710125,
+              "observed_rate": 0.03139948485220164,
+              "brier": 0.03041411695581741,
+              "log_loss": 0.13958282242443465
+            }
+          },
+          "platt_scale": 1.0518112771558659,
+          "platt_bias": -1.528213772155312
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.12760692857772013,
+              "observed_rate": 0.030889067955949503,
+              "brier": 0.04523618666677576,
+              "log_loss": 0.18446268752592895
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.03200160522162202,
+              "observed_rate": 0.030889067955949503,
+              "brier": 0.029078123869056515,
+              "log_loss": 0.12102658153204347
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.03225489231979805,
+              "observed_rate": 0.030889067955949503,
+              "brier": 0.029936798912951583,
+              "log_loss": 0.1378495009193229
+            }
+          },
+          "platt_scale": 1.056942005057889,
+          "platt_bias": -1.5246776474451453
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.12877415642784315,
+              "observed_rate": 0.03120884909138794,
+              "brier": 0.045939170543518495,
+              "log_loss": 0.1873027528637381
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.03204708461832165,
+              "observed_rate": 0.03120884909138794,
+              "brier": 0.029469988233345627,
+              "log_loss": 0.12369236587985415
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.032181560657470284,
+              "observed_rate": 0.03120884909138794,
+              "brier": 0.030235802997572718,
+              "log_loss": 0.13893479828718486
+            }
+          },
+          "platt_scale": 1.0778985359372875,
+          "platt_bias": -1.4998636209234841
+        }
+      ]
+    },
+    "steal": {
+      "samples": 37953,
+      "positive_rate": 0.089742576344426,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.13684383883491907,
+          "observed_rate": 0.089742576344426,
+          "brier": 0.07817239197074369,
+          "log_loss": 0.2686738520407306
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.08977502477380749,
+          "observed_rate": 0.089742576344426,
+          "brier": 0.07455743267575485,
+          "log_loss": 0.2572910473349757
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.08979796024198008,
+          "observed_rate": 0.089742576344426,
+          "brier": 0.08173914354032698,
+          "log_loss": 0.30224915175546907
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.1434758395812281,
+              "observed_rate": 0.09957287773625201,
+              "brier": 0.0805142622362325,
+              "log_loss": 0.2738598610928704
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.09255899463769668,
+              "observed_rate": 0.09957287773625201,
+              "brier": 0.07868583728862955,
+              "log_loss": 0.2659383751955941
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.08732477594299771,
+              "observed_rate": 0.09957287773625201,
+              "brier": 0.08980813575309954,
+              "log_loss": 0.32504742503653555
+            }
+          },
+          "platt_scale": 0.8252280906017873,
+          "platt_bias": -0.7850437817910305
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.14607663366830953,
+              "observed_rate": 0.09163456246560264,
+              "brier": 0.08705336647590348,
+              "log_loss": 0.29497099150935135
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.09720569905622033,
+              "observed_rate": 0.09163456246560264,
+              "brier": 0.0809619708020711,
+              "log_loss": 0.2799105668593791
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.08929444353918826,
+              "observed_rate": 0.09163456246560264,
+              "brier": 0.08324314558392214,
+              "log_loss": 0.3063367889595574
+            }
+          },
+          "platt_scale": 0.9964135777491885,
+          "platt_bias": -0.5264722274937768
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.13462850515899352,
+              "observed_rate": 0.07886667484361584,
+              "brier": 0.07082891824230336,
+              "log_loss": 0.2505315250039854
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.09075970650216655,
+              "observed_rate": 0.07886667484361584,
+              "brier": 0.06611622181886626,
+              "log_loss": 0.23440794320980288
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.09271812080536096,
+              "observed_rate": 0.07886667484361584,
+              "brier": 0.07283858499796292,
+              "log_loss": 0.27718824625524185
+            }
+          },
+          "platt_scale": 0.8714785223590957,
+          "platt_bias": -0.6708694526141211
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.1244017317950581,
+              "observed_rate": 0.07937147461724416,
+              "brier": 0.07148121823153045,
+              "log_loss": 0.2487949784964356
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.08178197617509131,
+              "observed_rate": 0.07937147461724416,
+              "brier": 0.06755692459114064,
+              "log_loss": 0.2367093215066614
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.09227390434981561,
+              "observed_rate": 0.07937147461724416,
+              "brier": 0.07323811632734374,
+              "log_loss": 0.27827018378190965
+            }
+          },
+          "platt_scale": 0.898793321725428,
+          "platt_bias": -0.6621129814397747
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.13604250120497716,
+              "observed_rate": 0.10007900974453517,
+              "brier": 0.08180705173340633,
+              "log_loss": 0.27735851035848236
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.0866968692339689,
+              "observed_rate": 0.10007900974453517,
+              "brier": 0.08028152865314152,
+              "log_loss": 0.27185952642573535
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.08715702098223962,
+              "observed_rate": 0.10007900974453517,
+              "brier": 0.09023017934667124,
+              "log_loss": 0.32626223411795846
+            }
+          },
+          "platt_scale": 0.872774625156373,
+          "platt_bias": -0.7392182205490421
+        }
+      ]
+    },
+    "weapon": {
+      "samples": 37953,
+      "positive_rate": 0.1442573709588175,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.1199678484937943,
+          "observed_rate": 0.1442573709588175,
+          "brier": 0.1100553735904347,
+          "log_loss": 0.35581910499576724
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.14431648771129524,
+          "observed_rate": 0.1442573709588175,
+          "brier": 0.10760764798682719,
+          "log_loss": 0.3400748821104308
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.1442317292010625,
+          "observed_rate": 0.1442573709588175,
+          "brier": 0.12346216590011053,
+          "log_loss": 0.41267780334765425
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.11708052726243517,
+              "observed_rate": 0.13627869727709557,
+              "brier": 0.10637316401845578,
+              "log_loss": 0.3462839735047966
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.1417590678837969,
+              "observed_rate": 0.13627869727709557,
+              "brier": 0.10428250576173945,
+              "log_loss": 0.33178985823281426
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.14621975640986493,
+              "observed_rate": 0.13627869727709557,
+              "brier": 0.11780563860222366,
+              "log_loss": 0.39855381352927016
+            }
+          },
+          "platt_scale": 0.44640828210267974,
+          "platt_bias": -0.6200934740581786
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.12169334208109803,
+              "observed_rate": 0.1399284534947716,
+              "brier": 0.10859683447176069,
+              "log_loss": 0.35467658049208184
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.14737341439049323,
+              "observed_rate": 0.1399284534947716,
+              "brier": 0.10606404768389201,
+              "log_loss": 0.3377322492364943
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.14528271142251498,
+              "observed_rate": 0.1399284534947716,
+              "brier": 0.12037714947530563,
+              "log_loss": 0.40495021970374573
+            }
+          },
+          "platt_scale": 0.45898799722201356,
+          "platt_bias": -0.5951433957949578
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.1267931390552987,
+              "observed_rate": 0.1473077394823991,
+              "brier": 0.1108770111508185,
+              "log_loss": 0.3587750797787108
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.1497485614125964,
+              "observed_rate": 0.1473077394823991,
+              "brier": 0.10727190033911177,
+              "log_loss": 0.3388453861627216
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.14342281879193922,
+              "observed_rate": 0.1473077394823991,
+              "brier": 0.12562326197977106,
+              "log_loss": 0.41807149416028805
+            }
+          },
+          "platt_scale": 0.46741923032613936,
+          "platt_bias": -0.5889862113309496
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.11381953293136193,
+              "observed_rate": 0.15041633091592801,
+              "brier": 0.11643480001734072,
+              "log_loss": 0.373137413580138
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.1360449959333978,
+              "observed_rate": 0.15041633091592801,
+              "brier": 0.11397019086481373,
+              "log_loss": 0.3554152797210855
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.1427541220047963,
+              "observed_rate": 0.15041633091592801,
+              "brier": 0.12784996775511046,
+              "log_loss": 0.4236669701636932
+            }
+          },
+          "platt_scale": 0.43910455609551236,
+          "platt_bias": -0.6692591348800127
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.11986575302404529,
+              "observed_rate": 0.14695812483539636,
+              "brier": 0.10794683477338364,
+              "log_loss": 0.34616528422924725
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.14619221554056272,
+              "observed_rate": 0.14695812483539636,
+              "brier": 0.10648738315323365,
+              "log_loss": 0.33676926378936944
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.14358180440726326,
+              "observed_rate": 0.14695812483539636,
+              "brier": 0.12537283391988488,
+              "log_loss": 0.41744221108299695
+            }
+          },
+          "platt_scale": 0.42431874572581224,
+          "platt_bias": -0.6700433391429579
+        }
+      ]
+    },
+    "offensive_horse": {
+      "samples": 37953,
+      "positive_rate": 0.02276499881432298,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.04284124416365561,
+          "observed_rate": 0.02276499881432298,
+          "brier": 0.02350013435197171,
+          "log_loss": 0.09651401346726474
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.022713584375068277,
+          "observed_rate": 0.02276499881432298,
+          "brier": 0.021468603720052267,
+          "log_loss": 0.08823431894475399
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.022793982588327613,
+          "observed_rate": 0.02276499881432298,
+          "brier": 0.02226480542991453,
+          "log_loss": 0.10902664643063617
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.04075713499444802,
+              "observed_rate": 0.015216230646022424,
+              "brier": 0.017207459752702846,
+              "log_loss": 0.07716129526650935
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.02336079908830944,
+              "observed_rate": 0.015216230646022424,
+              "brier": 0.01474190877565764,
+              "log_loss": 0.06594992766520447
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.024621647352349483,
+              "observed_rate": 0.015216230646022424,
+              "brier": 0.015073158834369105,
+              "log_loss": 0.0809133762285444
+            }
+          },
+          "platt_scale": 0.47488492071389476,
+          "platt_bias": -1.718062830088306
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.05048687175181535,
+              "observed_rate": 0.03288387451843698,
+              "brier": 0.032776247907100695,
+              "log_loss": 0.12809458453977557
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.02450907423004293,
+              "observed_rate": 0.03288387451843698,
+              "brier": 0.030704837807395958,
+              "log_loss": 0.12133036364627527
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.020368258106569174,
+              "observed_rate": 0.03288387451843698,
+              "brier": 0.03195916596926216,
+              "log_loss": 0.1479443418634263
+            }
+          },
+          "platt_scale": 0.5016314003891194,
+          "platt_bias": -1.8093505139630512
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.041684378466819445,
+              "observed_rate": 0.021341837360480804,
+              "brier": 0.021901609596573775,
+              "log_loss": 0.09062634080772784
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.02201620768092981,
+              "observed_rate": 0.021341837360480804,
+              "brier": 0.020033245888402273,
+              "log_loss": 0.08224939634918244
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.023154362416107677,
+              "observed_rate": 0.021341837360480804,
+              "brier": 0.02088964858563415,
+              "log_loss": 0.10329089509539094
+            }
+          },
+          "platt_scale": 0.4713915386198102,
+          "platt_bias": -1.7918076870164814
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.040290994340936075,
+              "observed_rate": 0.024711254364759603,
+              "brier": 0.02479673710240877,
+              "log_loss": 0.09884358064212494
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.021345282523713205,
+              "observed_rate": 0.024711254364759603,
+              "brier": 0.02319477233906375,
+              "log_loss": 0.09328251832897054
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.022289966237254755,
+              "observed_rate": 0.024711254364759603,
+              "brier": 0.024106470908674647,
+              "log_loss": 0.11597728517652571
+            }
+          },
+          "platt_scale": 0.47750957121138593,
+          "platt_bias": -1.8162284780143403
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.041322520275233865,
+              "observed_rate": 0.02014748485646563,
+              "brier": 0.021275245364618754,
+              "log_loss": 0.08941883467008507
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.02244699692120529,
+              "observed_rate": 0.02014748485646563,
+              "brier": 0.019113701170812812,
+              "log_loss": 0.08001977955623484
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.023419743733323273,
+              "observed_rate": 0.02014748485646563,
+              "brier": 0.01975227138858172,
+              "log_loss": 0.0988580836813837
+            }
+          },
+          "platt_scale": 0.4833153564260264,
+          "platt_bias": -1.7507960393682132
+        }
+      ]
+    },
+    "defensive_horse": {
+      "samples": 37953,
+      "positive_rate": 0.01955049666693015,
+      "out_of_fold_metrics": {
+        "raw": {
+          "n": 37953,
+          "mean_prediction": 0.03875741315254828,
+          "observed_rate": 0.01955049666693015,
+          "brier": 0.02021156351451096,
+          "log_loss": 0.08396163166614497
+        },
+        "platt": {
+          "n": 37953,
+          "mean_prediction": 0.019634753895733808,
+          "observed_rate": 0.01955049666693015,
+          "brier": 0.01848310448675844,
+          "log_loss": 0.07660602770833584
+        },
+        "prevalence": {
+          "n": 37953,
+          "mean_prediction": 0.01957448705816651,
+          "observed_rate": 0.01955049666693015,
+          "brier": 0.019176704233409655,
+          "log_loss": 0.09650178261902598
+        }
+      },
+      "fold_details": [
+        {
+          "fold": 0,
+          "train_samples": 30461,
+          "test_samples": 7492,
+          "metrics": {
+            "raw": {
+              "n": 7492,
+              "mean_prediction": 0.039980664485106614,
+              "observed_rate": 0.022690870261612386,
+              "brier": 0.02301590511829662,
+              "log_loss": 0.09251801063426328
+            },
+            "platt": {
+              "n": 7492,
+              "mean_prediction": 0.01955114669145976,
+              "observed_rate": 0.022690870261612386,
+              "brier": 0.02131561634492672,
+              "log_loss": 0.08627414463418098
+            },
+            "prevalence": {
+              "n": 7492,
+              "mean_prediction": 0.01877810971406098,
+              "observed_rate": 0.022690870261612386,
+              "brier": 0.022191304363485945,
+              "log_loss": 0.1087241634444767
+            }
+          },
+          "platt_scale": 0.554172673567493,
+          "platt_bias": -1.7131743034660614
+        },
+        {
+          "fold": 1,
+          "train_samples": 30685,
+          "test_samples": 7268,
+          "metrics": {
+            "raw": {
+              "n": 7268,
+              "mean_prediction": 0.03897485603074883,
+              "observed_rate": 0.015822784810126583,
+              "brier": 0.016831232520713797,
+              "log_loss": 0.07473562399933406
+            },
+            "platt": {
+              "n": 7268,
+              "mean_prediction": 0.020487724773056135,
+              "observed_rate": 0.015822784810126583,
+              "brier": 0.01502461738022893,
+              "log_loss": 0.06505119784776418
+            },
+            "prevalence": {
+              "n": 7268,
+              "mean_prediction": 0.02043343653250896,
+              "observed_rate": 0.015822784810126583,
+              "brier": 0.015593682400285696,
+              "log_loss": 0.08187827699469298
+            }
+          },
+          "platt_scale": 0.5334650369930622,
+          "platt_bias": -1.6764182254430435
+        },
+        {
+          "fold": 2,
+          "train_samples": 29800,
+          "test_samples": 8153,
+          "metrics": {
+            "raw": {
+              "n": 8153,
+              "mean_prediction": 0.038976031422020746,
+              "observed_rate": 0.01422789157365387,
+              "brier": 0.0171848136599087,
+              "log_loss": 0.0763653269676107
+            },
+            "platt": {
+              "n": 8153,
+              "mean_prediction": 0.020608906986449353,
+              "observed_rate": 0.01422789157365387,
+              "brier": 0.014071430993817295,
+              "log_loss": 0.0632920538501799
+            },
+            "prevalence": {
+              "n": 8153,
+              "mean_prediction": 0.021006711409398176,
+              "observed_rate": 0.01422789157365387,
+              "brier": 0.014071411073388898,
+              "log_loss": 0.07588953832192552
+            }
+          },
+          "platt_scale": 0.6463509370301618,
+          "platt_bias": -1.4105547326306673
+        },
+        {
+          "fold": 3,
+          "train_samples": 30507,
+          "test_samples": 7446,
+          "metrics": {
+            "raw": {
+              "n": 7446,
+              "mean_prediction": 0.04253029032240045,
+              "observed_rate": 0.022965350523771154,
+              "brier": 0.023104274901554218,
+              "log_loss": 0.09330041148262386
+            },
+            "platt": {
+              "n": 7446,
+              "mean_prediction": 0.021308350343261683,
+              "observed_rate": 0.022965350523771154,
+              "brier": 0.02148451650068344,
+              "log_loss": 0.08713428399090371
+            },
+            "prevalence": {
+              "n": 7446,
+              "mean_prediction": 0.018717015766870536,
+              "observed_rate": 0.022965350523771154,
+              "brier": 0.022455991547293868,
+              "log_loss": 0.10982404413832886
+            }
+          },
+          "platt_scale": 0.5120917739683404,
+          "platt_bias": -1.7884010793503025
+        },
+        {
+          "fold": 4,
+          "train_samples": 30359,
+          "test_samples": 7594,
+          "metrics": {
+            "raw": {
+              "n": 7594,
+              "mean_prediction": 0.033408425533382885,
+              "observed_rate": 0.022386094284961813,
+              "brier": 0.021093322922463593,
+              "log_loss": 0.0833488255279921
+            },
+            "platt": {
+              "n": 7594,
+              "mean_prediction": 0.016214043274367124,
+              "observed_rate": 0.022386094284961813,
+              "brier": 0.020792159738434596,
+              "log_loss": 0.08209752151982573
+            },
+            "prevalence": {
+              "n": 7594,
+              "mean_prediction": 0.01884120030304131,
+              "observed_rate": 0.022386094284961813,
+              "brier": 0.02189752334097003,
+              "log_loss": 0.10750621114405422
+            }
+          },
+          "platt_scale": 0.519844282605334,
+          "platt_bias": -1.8226965335645626
+        }
+      ]
+    }
+  }
+}

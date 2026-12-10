@@ -1,0 +1,207 @@
+"""Posterior determinization plus full-width, depth-limited team minimax.
+
+The root accepts only an observation. Inside each sampled world all players are
+modelled as knowing that world. This is a determinization approximation, not an
+information-set equilibrium solver or MCTS. Depth counts engine decision edges,
+including responses/discards; automatic engine transitions consume no depth.
+"""
+from __future__ import annotations
+
+from collections import Counter
+from copy import deepcopy
+from dataclasses import asdict, dataclass
+import math
+import random
+import time
+from typing import Any
+
+from .belief_sampling import sample_hidden_hands
+from .engine import CARD_COUNTS, DODGE, DYING_ALLY, DYING_SELF, Game
+from .heuristic_agent import visible_unseen_counts
+from .private_card_knowledge import known_cards_by_seat
+
+HAND_WEIGHTS = {"kill": .6, "dodge": .8, "peach": 1., "draw2": 1.2,
+                "dismantle": .7, "steal": .9, "weapon": .4,
+                "offensive_horse": .4, "defensive_horse": .4}
+GEAR_WEIGHTS = {"weapon": .8, "offensive_horse": .6, "defensive_horse": .6}
+EVALUATORS = ("hp_only", "material", "tactical")
+LEAF_CONFIG = {"alive": 6., "hp": 1.5, "hand": HAND_WEIGHTS,
+               "equipment": GEAR_WEIGHTS, "scale": 8., "nonterminal_bound": .95,
+               "tactical": {"low_hp_dodge": .8, "critical_peach": 1.2, "reachable_kill_target": .3}}
+
+
+def evaluate_state(game: Game, team: int, evaluator: str = "material") -> float:
+    """Fixed positional utility in (-.95,.95); terminal wins/losses are +/-1."""
+    if evaluator not in EVALUATORS:
+        raise ValueError("Unknown evaluator")
+    if game.terminal:
+        return 0. if game.winner is None else 1. if game.winner == team else -1.
+    total = 0.
+    for p in game.players:
+        if not p["alive"]:
+            continue
+        material = 6. + 1.5 * p["hp"]
+        if evaluator != "hp_only":
+            material += sum(HAND_WEIGHTS[c] for c in p["hand"])
+            material += sum(GEAR_WEIGHTS[slot] for slot, card in p["equipment"].items() if card)
+        if evaluator == "tactical":
+            hand = Counter(p["hand"])
+            material += .8 * (p["hp"] <= 2 and hand["dodge"] > 0)
+            material += 1.2 * (p["hp"] <= 1 and hand["peach"] > 0)
+            if hand["kill"]:
+                material += .3 * sum(enemy["alive"] and enemy["team"] != p["team"]
+                    and game.distance(p["seat"], enemy["seat"]) <= game.attack_range(p["seat"])
+                    for enemy in game.players)
+        total += material if p["team"] == team else -material
+    return .95 * math.tanh(total / 8.)
+
+
+def complete_observation(obs: dict, sampled_hands: dict[int, dict[str, int]], seed: int) -> Game:
+    """Reconstruct a simulator from legal information, never clone the real game."""
+    sim = Game.__new__(Game)
+    sim.seed = seed
+    sim.rng = random.Random(seed ^ 0xA17E)
+    sim.policy_rng = random.Random(seed ^ 0x5A17)
+    viewer = obs["viewer"]
+    sim.players = []
+    remaining = Counter(visible_unseen_counts(obs))
+    for public in obs["players"]:
+        p = {k: deepcopy(public[k]) for k in ("seat", "team", "hp", "alive", "equipment")}
+        if p["seat"] == viewer:
+            p["hand"] = list(public["hand"])
+        else:
+            allocation = sampled_hands.get(p["seat"], {})
+            p["hand"] = [c for c, count in allocation.items() for _ in range(count)]
+            remaining.subtract(allocation)
+        if len(p["hand"]) != public["hand_count"]:
+            raise ValueError("Sampled hand size mismatch")
+        sim.players.append(p)
+    if any(n < 0 for n in remaining.values()):
+        raise ValueError("Sampled hands exceed unseen pool")
+    sim.deck = [c for c, count in remaining.items() for _ in range(count)]
+    random.Random(seed ^ 0x51A7).shuffle(sim.deck)
+    if len(sim.deck) != obs["deck_count"]:
+        raise ValueError("Sampled deck size mismatch")
+    sim.discard_pile = list(obs["discard_pile"])
+    sim.resolving = ["kill"] if obs["phase"] in (DODGE, DYING_SELF, DYING_ALLY) else []
+    sim.log = []  # History has already conditioned the samples; no leaf/order function uses it.
+    sim.turn_count = obs["turn_count"]
+    sim.current = obs["current_player"]
+    sim.phase = obs["phase"]
+    sim.active_uses = obs["active_uses"]
+    sim.kills_used = obs["kills_used"]
+    sim.pending = deepcopy(obs["pending"])
+    if sim.pending is not None:
+        sim._kill_attacker = sim.pending["attacker"]
+    sim.terminal = obs["terminal"]
+    sim.winner = obs["winner"]
+    if sim.card_conservation() != Counter(CARD_COUNTS):
+        raise ValueError("Sampled world violates card conservation")
+    if sim.legal_actions() != obs["legal_actions"]:
+        raise ValueError("Sampled world changes the root's legal actions")
+    return sim
+
+
+@dataclass
+class SearchStats:
+    nodes: int = 0
+    edges: int = 0
+    leaves: int = 0
+    terminals: int = 0
+    cutoffs: int = 0
+    max_depth_reached: int = 0
+    root_actions: int = 0
+    worlds: int = 0
+    elapsed_seconds: float = 0.
+    cpu_seconds: float = 0.
+
+
+class BeliefSearchAgent:
+    def __init__(self, depth: int = 2, samples: int = 8, seed: int = 1,
+                 evaluator: str = "material"):
+        if not isinstance(depth, int) or depth < 1:
+            raise ValueError("depth must be a positive integer")
+        if not isinstance(samples, int) or samples < 1:
+            raise ValueError("samples must be a positive integer")
+        if evaluator not in EVALUATORS:
+            raise ValueError("Unknown evaluator")
+        self.evaluator = evaluator
+        self.depth, self.samples, self.seed = depth, samples, seed
+        self.decisions = 0
+        self.last_stats = SearchStats()
+        self.last_scores: list[dict[str, Any]] = []
+
+    def _minimax(self, sim: Game, remaining: int, team: int,
+                 alpha: float, beta: float, stats: SearchStats) -> float:
+        stats.nodes += 1
+        stats.max_depth_reached = max(stats.max_depth_reached, self.depth - remaining)
+        if sim.terminal or remaining == 0:
+            stats.leaves += 1
+            stats.terminals += int(sim.terminal)
+            return evaluate_state(sim, team, self.evaluator)
+        maximizing = sim.players[sim.current]["team"] == team
+        value = -math.inf if maximizing else math.inf
+        actions = sim.legal_actions()
+        if not actions:
+            raise RuntimeError("Nonterminal search state has no legal action")
+        # Full width. Alpha-beta only skips branches unable to affect this value.
+        for action in actions:
+            child = sim.clone()
+            child.step(action)
+            child.log.clear()
+            stats.edges += 1
+            score = self._minimax(child, remaining - 1, team, alpha, beta, stats)
+            if maximizing:
+                value = max(value, score)
+                alpha = max(alpha, value)
+            else:
+                value = min(value, score)
+                beta = min(beta, value)
+            if alpha >= beta:
+                stats.cutoffs += 1
+                break
+        return value
+
+    def choose_action(self, obs: dict[str, Any]) -> dict[str, Any]:
+        if obs["current_player"] != obs["viewer"] or obs["terminal"]:
+            raise ValueError("Need the current player's nonterminal observation")
+        actions = obs["legal_actions"]
+        if not actions:
+            raise ValueError("No legal actions")
+        tick, cpu_tick = time.perf_counter(), time.process_time()
+        stats = SearchStats(root_actions=len(actions))
+        self.last_stats = stats
+        self.last_scores = []
+        world_seed = self.seed + self.decisions * 104729
+        self.decisions += 1
+        if len(actions) == 1:
+            # There is no choice to compare; this optimization changes no action.
+            stats.elapsed_seconds = time.perf_counter() - tick
+            stats.cpu_seconds = time.process_time() - cpu_tick
+            return actions[0]
+        sizes = {p["seat"]: p["hand_count"] for p in obs["players"]
+                 if p["alive"] and p["seat"] != obs["viewer"]}
+        sampled = sample_hidden_hands(visible_unseen_counts(obs), sizes,
+                    known_cards_by_seat(obs.get("log", []), obs["viewer"]),
+                    samples=self.samples, seed=world_seed)
+        totals = [0.] * len(actions)
+        for index, hands in enumerate(sampled):
+            world = complete_observation(obs, hands, world_seed + index * 1000003)
+            stats.worlds += 1
+            for i, action in enumerate(actions):
+                child = world.clone()
+                child.step(action)
+                child.log.clear()
+                stats.edges += 1
+                # A full window per root action gives exact per-world values even
+                # when another root action is better. No cross-world pruning.
+                totals[i] += self._minimax(child, self.depth - 1, obs["team"],
+                                          -math.inf, math.inf, stats)
+        self.last_scores = [{"action": deepcopy(a), "value": v / self.samples}
+                            for a, v in zip(actions, totals)]
+        stats.elapsed_seconds = time.perf_counter() - tick
+        stats.cpu_seconds = time.process_time() - cpu_tick
+        return actions[max(range(len(actions)), key=lambda i: (totals[i], -i))]
+
+    def diagnostics(self) -> dict:
+        return {"stats": asdict(self.last_stats), "scores": self.last_scores}

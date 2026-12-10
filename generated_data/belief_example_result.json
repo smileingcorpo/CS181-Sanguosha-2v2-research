@@ -1,0 +1,61 @@
+{
+  "samples": 5000,
+  "seed": 2026,
+  "exact_marginals": {
+    "1": {
+      "dodge": 0.5724700412632986,
+      "peach": 0.45092128333692216
+    },
+    "2": {
+      "dodge": 0.5724700412632986,
+      "peach": 0.45092128333692216
+    }
+  },
+  "monte_carlo_marginals": {
+    "1": {
+      "dodge": {
+        "hits": 2884,
+        "samples": 5000,
+        "probability": 0.5768,
+        "ci95_low": 0.5630515966681843,
+        "ci95_high": 0.5904304843130549
+      },
+      "peach": {
+        "hits": 2236,
+        "samples": 5000,
+        "probability": 0.4472,
+        "ci95_low": 0.4334642180601868,
+        "ci95_high": 0.46101685126521125
+      }
+    },
+    "2": {
+      "dodge": {
+        "hits": 2916,
+        "samples": 5000,
+        "probability": 0.5832,
+        "ci95_low": 0.5694754043444222,
+        "ci95_high": 0.5967968500519204
+      },
+      "peach": {
+        "hits": 2214,
+        "samples": 5000,
+        "probability": 0.4428,
+        "ci95_low": 0.42908107793608724,
+        "ci95_high": 0.4566067471664274
+      }
+    }
+  },
+  "assumption": "Residual unseen cards are exchangeable across hidden hands and draw pile.",
+  "ranked_candidates": [
+    {
+      "id": "attack_enemy_1",
+      "target_seat": 1,
+      "response_card": "dodge",
+      "value_if_response": -1.0,
+      "value_if_no_response": 1.0,
+      "p_response": 0.4579760330106389,
+      "expected_value": 0.08404793397872229
+    }
+  ],
+  "candidate_model_note": "Expected utility is only as meaningful as caller-supplied outcome values and conditional-use rates."
+}

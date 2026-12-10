@@ -1,0 +1,214 @@
+{
+  "status": "complete",
+  "config": {
+    "samples": 4,
+    "seed_start": 859999,
+    "games_per_side": 1,
+    "opponents": [
+      "random",
+      "balanced"
+    ],
+    "candidate": "BeliefRolloutAgent",
+    "continuation": "uniform_random_all_seats_to_terminal",
+    "outcome_scores": {
+      "win": 1,
+      "draw": 0.5,
+      "loss": 0
+    },
+    "opponent_balanced_parameters": {
+      "kill_damage": 2.0,
+      "low_hp_bonus": 2.8,
+      "kill_finish_bonus": 3.0,
+      "dodge_damage": 2.7,
+      "forced_dodge_value": 0.95,
+      "peach_heal": 1.7,
+      "peach_critical_bonus": 2.4,
+      "draw_card_value": 1.45,
+      "draw2_bonus": 0.4,
+      "hand_disruption": 0.85,
+      "threat_target_bonus": 0.0,
+      "steal_gain": 1.0,
+      "equip_weapon": 1.3,
+      "equip_offhorse": 1.0,
+      "equip_defhorse": 1.1,
+      "conserve_dodge": 0.35,
+      "risk_aversion": 1.0
+    },
+    "calibrator": null,
+    "team0_seats_zero_based": [
+      0,
+      3
+    ],
+    "team1_seats_zero_based": [
+      1,
+      2
+    ]
+  },
+  "source_sha256": {
+    "sgs2v2/engine.py": "4fde000bfda564c94195c0d38b47863b7784a80f5197073148c627841b40995e",
+    "sgs2v2/belief_rollout_agent.py": "b89197aa404afd12a691619a3553c85b8beb6c35795e3fe9cf649beb21709c0f",
+    "sgs2v2/belief_sampling.py": "8939707bda100fc0918469b8a76beba25aa73e5fec728f5e8c0ce4d5b39f49d5",
+    "sgs2v2/private_card_knowledge.py": "f30c37f40261d2f2c267ea0362c70aafc72b3439b44f250f291f812623952777",
+    "sgs2v2/heuristic_agent.py": "ed07e558d8d94bf3beb1d070f90ab502344640fe3373f81ca2b4379fbbafe89a",
+    "sgs2v2/action_value.py": "b7bd48108dbabbc139ec0e785d0815d73a32581916448307c0d18e92203ad4bf",
+    "experiments/benchmark_belief_rollout.py": "c1c04e0dcae825a0fc20e1a25d3cef6bba250900f47c01117da6db4b3d5cf4a7"
+  },
+  "games": [
+    {
+      "seed": 859999,
+      "candidate_team": 0,
+      "opponent": "random",
+      "result": "win",
+      "score": 1.0,
+      "winner": 0,
+      "turns": 27,
+      "decisions": 72,
+      "candidate_decisions": 37,
+      "candidate_seconds": 10.141537400137167,
+      "candidate_actions": {
+        "use_kill": 11,
+        "discard": 3,
+        "use_steal": 4,
+        "equip": 8,
+        "play_dodge": 1,
+        "end_play": 3,
+        "use_draw2": 2,
+        "use_dismantle": 2,
+        "use_peach": 2,
+        "pass": 1
+      },
+      "elapsed_seconds": 10.150883700000122
+    },
+    {
+      "seed": 859999,
+      "candidate_team": 1,
+      "opponent": "random",
+      "result": "win",
+      "score": 1.0,
+      "winner": 1,
+      "turns": 22,
+      "decisions": 55,
+      "candidate_decisions": 30,
+      "candidate_seconds": 6.483035399927758,
+      "candidate_actions": {
+        "use_kill": 12,
+        "equip": 4,
+        "use_dismantle": 3,
+        "use_steal": 3,
+        "discard": 4,
+        "play_dodge": 2,
+        "use_draw2": 2
+      },
+      "elapsed_seconds": 6.48986909998348
+    },
+    {
+      "seed": 859999,
+      "candidate_team": 0,
+      "opponent": "balanced",
+      "result": "loss",
+      "score": 0.0,
+      "winner": 1,
+      "turns": 29,
+      "decisions": 74,
+      "candidate_decisions": 33,
+      "candidate_seconds": 12.158556900161784,
+      "candidate_actions": {
+        "use_kill": 12,
+        "play_dodge": 3,
+        "use_steal": 3,
+        "equip": 5,
+        "discard": 3,
+        "use_draw2": 1,
+        "end_play": 3,
+        "use_peach": 1,
+        "play_rescue_peach": 1,
+        "use_dismantle": 1
+      },
+      "elapsed_seconds": 12.190386399975978
+    },
+    {
+      "seed": 859999,
+      "candidate_team": 1,
+      "opponent": "balanced",
+      "result": "loss",
+      "score": 0.0,
+      "winner": 0,
+      "turns": 139,
+      "decisions": 323,
+      "candidate_decisions": 145,
+      "candidate_seconds": 101.873488000012,
+      "candidate_actions": {
+        "play_dodge": 15,
+        "use_kill": 35,
+        "end_play": 17,
+        "use_dismantle": 12,
+        "pass": 2,
+        "equip": 14,
+        "use_steal": 10,
+        "discard": 16,
+        "use_draw2": 13,
+        "play_rescue_peach": 2,
+        "use_peach": 9
+      },
+      "elapsed_seconds": 102.18858319998253
+    }
+  ],
+  "summaries": {
+    "random": {
+      "games": 2,
+      "wins": 2,
+      "draws": 0,
+      "losses": 0,
+      "win_rate": 1.0,
+      "score_rate": 1.0,
+      "complete_seed_pairs": 1,
+      "paired_bootstrap_95_ci": null,
+      "by_team": {
+        "0": {
+          "games": 1,
+          "wins": 1,
+          "draws": 0,
+          "losses": 0
+        },
+        "1": {
+          "games": 1,
+          "wins": 1,
+          "draws": 0,
+          "losses": 0
+        }
+      },
+      "average_turns": 24.5,
+      "elapsed_seconds": 16.640752799983602,
+      "candidate_decisions": 67,
+      "seconds_per_candidate_decision": 0.248127952239775
+    },
+    "balanced": {
+      "games": 2,
+      "wins": 0,
+      "draws": 0,
+      "losses": 2,
+      "win_rate": 0.0,
+      "score_rate": 0.0,
+      "complete_seed_pairs": 1,
+      "paired_bootstrap_95_ci": null,
+      "by_team": {
+        "0": {
+          "games": 1,
+          "wins": 0,
+          "draws": 0,
+          "losses": 1
+        },
+        "1": {
+          "games": 1,
+          "wins": 0,
+          "draws": 0,
+          "losses": 1
+        }
+      },
+      "average_turns": 84.0,
+      "elapsed_seconds": 114.37896959995851,
+      "candidate_decisions": 178,
+      "seconds_per_candidate_decision": 0.6406294657313134
+    }
+  }
+}

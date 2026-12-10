@@ -1,0 +1,147 @@
+{
+  "evaluation": "held_out_paired_parameter_validation",
+  "seed_start": 90000,
+  "games_per_side": 100,
+  "calibrator": "generated_data\\probability_calibrator_agent_policy.json",
+  "agents": {
+    "baseline": {
+      "random": {
+        "games": 200,
+        "score_rate": 1.0,
+        "wins": 200,
+        "draw_half_points": 0
+      },
+      "weak": {
+        "games": 200,
+        "score_rate": 0.985,
+        "wins": 196,
+        "draw_half_points": 2
+      },
+      "balanced": {
+        "games": 200,
+        "score_rate": 0.52,
+        "wins": 104,
+        "draw_half_points": 0
+      },
+      "aggressive": {
+        "games": 200,
+        "score_rate": 0.505,
+        "wins": 101,
+        "draw_half_points": 0
+      },
+      "defensive": {
+        "games": 200,
+        "score_rate": 0.515,
+        "wins": 103,
+        "draw_half_points": 0
+      }
+    },
+    "mixed_safe": {
+      "random": {
+        "games": 200,
+        "score_rate": 1.0,
+        "wins": 200,
+        "draw_half_points": 0
+      },
+      "weak": {
+        "games": 200,
+        "score_rate": 0.9825,
+        "wins": 195,
+        "draw_half_points": 3
+      },
+      "balanced": {
+        "games": 200,
+        "score_rate": 0.505,
+        "wins": 101,
+        "draw_half_points": 0
+      },
+      "aggressive": {
+        "games": 200,
+        "score_rate": 0.5,
+        "wins": 100,
+        "draw_half_points": 0
+      },
+      "defensive": {
+        "games": 200,
+        "score_rate": 0.515,
+        "wins": 103,
+        "draw_half_points": 0
+      }
+    }
+  },
+  "paired_deltas": {
+    "random": {
+      "mixed_safe_minus_baseline_score_rate": 0.0,
+      "seed_block_95_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "weak": {
+      "mixed_safe_minus_baseline_score_rate": -0.0025,
+      "seed_block_95_ci": [
+        -0.0175,
+        0.0125
+      ]
+    },
+    "balanced": {
+      "mixed_safe_minus_baseline_score_rate": -0.015,
+      "seed_block_95_ci": [
+        -0.04,
+        0.01
+      ]
+    },
+    "aggressive": {
+      "mixed_safe_minus_baseline_score_rate": -0.005,
+      "seed_block_95_ci": [
+        -0.04,
+        0.03
+      ]
+    },
+    "defensive": {
+      "mixed_safe_minus_baseline_score_rate": 0.0,
+      "seed_block_95_ci": [
+        -0.03,
+        0.03
+      ]
+    }
+  },
+  "parameters": {
+    "baseline": {
+      "kill_damage": 2.0,
+      "low_hp_bonus": 2.8,
+      "kill_finish_bonus": 3.0,
+      "dodge_damage": 2.7,
+      "forced_dodge_value": 0.95,
+      "peach_heal": 1.7,
+      "peach_critical_bonus": 2.4,
+      "draw_card_value": 1.45,
+      "draw2_bonus": 0.4,
+      "hand_disruption": 0.85,
+      "steal_gain": 1.0,
+      "equip_weapon": 1.3,
+      "equip_offhorse": 1.0,
+      "equip_defhorse": 1.1,
+      "conserve_dodge": 0.35,
+      "risk_aversion": 1.0
+    },
+    "mixed_safe": {
+      "kill_damage": 1.8,
+      "low_hp_bonus": 2.8,
+      "kill_finish_bonus": 3.0,
+      "dodge_damage": 3.3,
+      "forced_dodge_value": 0.95,
+      "peach_heal": 1.7,
+      "peach_critical_bonus": 3.1,
+      "draw_card_value": 1.45,
+      "draw2_bonus": 0.4,
+      "hand_disruption": 0.85,
+      "steal_gain": 1.0,
+      "equip_weapon": 1.3,
+      "equip_offhorse": 1.0,
+      "equip_defhorse": 1.1,
+      "conserve_dodge": 0.1,
+      "risk_aversion": 1.0
+    }
+  }
+}
