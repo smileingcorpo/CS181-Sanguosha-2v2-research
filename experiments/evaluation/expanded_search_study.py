@@ -11,6 +11,7 @@ import shutil
 from dataclasses import asdict
 import time
 from experiments.evaluation import expanded_baselines as base
+from sgs2v2.agents.search.agent import DEFAULT_EVALUATORS, EVALUATORS
 
 
 def design(depths, evaluators, opponents):
@@ -108,7 +109,7 @@ def main():
     p.add_argument('--out',type=Path,required=True);p.add_argument('--pairs',type=int,default=100)
     p.add_argument('--ruleset',choices=['v0.2','v0.3'],default='v0.2')
     p.add_argument('--seed',type=int,default=74200000);p.add_argument('--depths',type=int,nargs='+',default=[1,2,3,4])
-    p.add_argument('--evaluators',nargs='+',choices=['hp_only','material','tactical'],default=['hp_only','material','tactical'])
+    p.add_argument('--evaluators',nargs='+',choices=EVALUATORS,default=list(DEFAULT_EVALUATORS))
     p.add_argument('--opponents',nargs='+',choices=['fixed','probability'],default=['fixed','probability'])
     p.add_argument('--samples',type=int,default=2);p.add_argument('--workers',type=int,default=2)
     p.add_argument('--resume',action='store_true');a=p.parse_args();a.out=a.out.resolve()

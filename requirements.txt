@@ -1,4 +1,5 @@
-# Core dependencies (engine, probability inference, search, and MCTS run on Python stdlib only)
-numpy>=1.24
-matplotlib>=3.7
-torch>=2.0
+# Optional research/test dependencies. The rules engine and pure-policy games use only the standard library.
+# Verified package versions; choose the appropriate CPU/CUDA PyTorch build for the machine.
+numpy==2.2.6
+torch==2.7.1
+matplotlib==3.10.3

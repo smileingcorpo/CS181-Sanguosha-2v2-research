@@ -1,7 +1,7 @@
 ﻿"""Flat Monte Carlo control with the SAME engine-step budget/horizon/leaf as MCTS.
 
-The historical BeliefRolloutAgent is unchanged and remains the full-game random
-rollout baseline. This explicitly labelled budgeted variant adds truncation and
+The historical BeliefRolloutAgent remains the full-game random rollout
+baseline when there is a choice to evaluate. This explicitly labelled budgeted variant adds truncation and
 positional leaf values for a computation-matched tree-versus-flat experiment.
 """
 from copy import deepcopy

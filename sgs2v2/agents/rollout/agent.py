@@ -41,7 +41,9 @@ class BeliefRolloutAgent:
         if not actions:
             raise ValueError("No legal actions at a decision node")
         world_seed = self.seed + self.decisions * 104729
-        self.decisions += 1
+        self.decisions += 1  # Preserve seeds for subsequent multi-action decisions.
+        if len(actions) == 1:
+            return actions[0]
         unseen = visible_unseen_counts(obs)
         hand_sizes = {p["seat"]: p["hand_count"] for p in obs["players"]
                       if p["alive"] and p["seat"] != viewer}

@@ -61,6 +61,18 @@ class PaperVDMATests(unittest.TestCase):
         self.assertEqual(alive[index],0);self.assertTrue(np.isfinite(local).all())
         self.assertTrue((local[index,:OBS_DIM]==0).all())
 
+    def test_random_opponent_plays_opening_before_allied_decision_and_on_reset(self):
+        for ruleset in ('v0.1', 'v0.2', 'v0.3'):
+            with self.subTest(ruleset=ruleset):
+                collector = Collector(11, 2, 8, ruleset=ruleset, opponent='random')
+                self.assertIsNone(collector.opponent)
+                for index in (0, 1):
+                    collector.reset(index)
+                    game = collector.games[index]
+                    self.assertFalse(game.terminal)
+                    self.assertEqual(game.players[game.current]['team'], collector.teams[index])
+                    self.assertTrue(game.legal_actions())
+
     def test_collection_updates_actor_and_critic_uses_real_decisions_and_terminal_mask(self):
         for mode in ('vdma_core','recurrent_ac'):
             torch.manual_seed(9)

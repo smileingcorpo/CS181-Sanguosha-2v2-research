@@ -27,11 +27,46 @@ HAND_WEIGHTS = {"kill": .6, "dodge": .8, "peach": 1., "draw2": 1.2,
                 "god_salvation": .8, "amazing_grace": .7,
                 "indulgence": .9, "supply_shortage": .9, "lightning": .35}
 GEAR_WEIGHTS = {"weapon": .8, "offensive_horse": .6, "defensive_horse": .6}
+DEFAULT_EVALUATORS = ("hp_only", "material", "tactical")
+EVALUATORS = (*DEFAULT_EVALUATORS, "tactical_judgment", "material_judgment")
+JUDGMENT_WEIGHTS = {"indulgence": 2.0, "supply_shortage": 1.65,
+                    "lightning_hit": 4.5, "lightning_transfer_discount": .5}
 JUDGMENT_PENALTIES = {"indulgence": 1.6, "supply_shortage": 1.4, "lightning": 0.45}
-EVALUATORS = ("hp_only", "material", "tactical", "material_judgment")
 LEAF_CONFIG = {"alive": 6., "hp": 1.5, "hand": HAND_WEIGHTS,
                "equipment": GEAR_WEIGHTS, "scale": 8., "nonterminal_bound": .95,
-               "tactical": {"low_hp_dodge": .8, "critical_peach": 1.2, "reachable_kill_target": .3}}
+               "tactical": {"low_hp_dodge": .8, "critical_peach": 1.2, "reachable_kill_target": .3},
+               "tactical_judgment": JUDGMENT_WEIGHTS}
+
+
+def _judgment_utility(game: Game, team: int) -> float:
+    """One-pass approximation from the sampled pile's composition, not its order."""
+    players = [p for p in game.players if p["alive"]]
+    if not any(p.get("judgment_area") for p in players):
+        return 0.
+    pool = game.deck or game.discard_pile
+    if not pool:  # The engine postpones judgment if there is nothing to reveal.
+        return 0.
+    size = len(pool)
+    fail_indulgence = sum(c.suit != "heart" for c in pool) / size
+    fail_supply = sum(c.suit != "club" for c in pool) / size
+    lightning_hit = sum(c.suit == "spade" and 2 <= c.rank <= 9 for c in pool) / size
+    weight = JUDGMENT_WEIGHTS
+    utility = 0.
+    for i, holder in enumerate(players):
+        sign = -1. if holder["team"] == team else 1.
+        for card in holder.get("judgment_area", ()):
+            kind = card_kind(card)
+            if kind == "indulgence":
+                utility += sign * fail_indulgence * weight[kind]
+            elif kind == "supply_shortage":
+                utility += sign * fail_supply * weight[kind]
+            elif kind == "lightning":
+                reach = 1.
+                for target in players[i:] + players[:i]:
+                    side = -1. if target["team"] == team else 1.
+                    utility += side * reach * lightning_hit * weight["lightning_hit"]
+                    reach *= (1. - lightning_hit) * weight["lightning_transfer_discount"]
+    return utility
 
 
 def evaluate_state(game: Game, team: int, evaluator: str = "material") -> float:
@@ -55,7 +90,7 @@ def evaluate_state(game: Game, team: int, evaluator: str = "material") -> float:
                 if jkind == "lightning" and p["hp"] <= 3:
                     penalty += 0.35
                 material -= penalty
-        if evaluator == "tactical":
+        if evaluator in ("tactical", "tactical_judgment"):
             hand = card_kind_counts(p["hand"])
             material += .8 * (p["hp"] <= 2 and hand["dodge"] > 0)
             material += 1.2 * (p["hp"] <= 1 and hand["peach"] > 0)
@@ -64,6 +99,8 @@ def evaluate_state(game: Game, team: int, evaluator: str = "material") -> float:
                     and game.distance(p["seat"], enemy["seat"]) <= game.attack_range(p["seat"])
                     for enemy in game.players)
         total += material if p["team"] == team else -material
+    if evaluator == "tactical_judgment":
+        total += _judgment_utility(game, team)
     return .95 * math.tanh(total / 8.)
 
 

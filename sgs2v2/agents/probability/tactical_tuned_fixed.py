@@ -83,8 +83,11 @@ class TacticalTunableScorer(TunableDelayedScorer):
                 t.forced_dodge_value-damage-finish)
         return score
 
+    def _aoe_response_propensity(self) -> float:
+        return self.tactical_params.response_propensity
+
     def _score_joint_aoe(self, obs, action, physical):
-        if not physical.hand_samples or self.tactical_params.response_propensity == .92:
+        if self.ordered_aoe or not physical.hand_samples or self.tactical_params.response_propensity == .92:
             return super()._score_joint_aoe(obs, action, physical)
         # Keep the same sample-wise response/rescue dependencies as the legacy scorer.
         response_card = "kill" if action["type"] == "use_savage_assault" else "dodge"
@@ -107,9 +110,9 @@ class TacticalTunableScorer(TunableDelayedScorer):
 
 
 class TacticalTunedFixedAgent(ProbabilityFixedAblation):
-    def __init__(self, delayed_params=None, tactical_params=None, samples=64, seed=1):
+    def __init__(self, delayed_params=None, tactical_params=None, samples=64, seed=1, ordered_aoe=False):
         super().__init__(mode="combined", samples=samples, seed=seed)
         self.delayed_params = delayed_params or DelayedScoreParams()
         self.tactical_params = tactical_params or TacticalScoreParams()
         self.scorer = TacticalTunableScorer(self.delayed_params, self.tactical_params,
-                                           samples=samples, seed=seed, joint_aoe=True)
+                                           samples=samples, seed=seed, joint_aoe=True, ordered_aoe=ordered_aoe)

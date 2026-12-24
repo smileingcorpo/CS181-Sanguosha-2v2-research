@@ -3,7 +3,8 @@
 本项目构建了从简化到实体牌判定的三代自定义 2v2 三国杀研究环境（**v0.1 / v0.2 / v0.3**，不含武将技能），并在严格信息隔离边界下系统对比了四大决策范式：**概率推断与结构化规则、限深确定化对抗搜索（Alpha-Beta Minimax）、信息集蒙特卡洛树搜索（ISMCTS）、以及多智能体强化学习（MAPPO / 论文启发 VDMA）**。
 
 > 完整的逐版本算法源码索引与历次全部测试胜率详表见独立归档文档：[**ALGORITHMS_README.md**](ALGORITHMS_README.md)。  
-> 2026-12-24 缺陷修复、性能优化、演绎负向推断与增强 ISMCTS 专项评测见：[**V03_ENHANCED_BENCHMARK_20261224.md**](docs/experiments/V03_ENHANCED_BENCHMARK_20261224.md)。
+> 2026-12-24 回归核查与不变量审计见：[**IMPLEMENTATION_AUDIT.md**](docs/experiments/IMPLEMENTATION_AUDIT.md)、[**IMPLEMENTATION_FOLLOWUP.md**](docs/experiments/IMPLEMENTATION_FOLLOWUP.md)。  
+> 2026-12-24 性能优化、演绎负向推断与增强 ISMCTS 专项评测见：[**V03_ENHANCED_BENCHMARK_20261224.md**](docs/experiments/V03_ENHANCED_BENCHMARK_20261224.md)。
 
 ---
 
@@ -60,7 +61,7 @@ python -u -B -m experiments.evaluation.v03_enhanced_benchmark --workers 6
 
 - `sgs2v2/`：核心游戏引擎（`engine.py`、`expanded.py`、`physical.py`）、不完全信息推断模块（`inference/`：超几何校准、已知牌追踪、联合实体牌采样、精确演绎负向证据 `behavioral_beliefs.py`）与全部智能体（`agents/`：`baselines`、`probability`、`search`、`rollout`、`mcts`、`mappo`、`paper_vdma`）。
 - `experiments/`：按 `calibration/`、`data/`、`tuning/`、`search/`、`evaluation/`、`training/`、`visualization/`、`maintenance/` 分类的实验与训练脚本。
-- `tests/`：覆盖规则守恒、信息边界、推断零矛盾、搜索剪枝等价、ISMCTS 预算核算与训练回归的单元测试。
+- `tests/`：覆盖规则守恒、信息边界、跨局不变量、推断零矛盾、搜索剪枝等价、ISMCTS 预算核算与训练回归的单元测试。
 - `viewer/`：本地单页 Web 观战与决策诊断界面。
 - `docs/`：规则说明（`rules/`）、完整实验日志（`experiments/`）、实验图表（`figures/`）、参考论文（`papers/`）与开题汇报（`presentation/`）。
 - `generated_data/`：顶层轻量化实验汇总 JSON 与校准模型（为控制仓库体积，`.gitignore` 默认不入库大型逐局子目录与模型权重）。
@@ -74,8 +75,8 @@ python -u -B -m experiments.evaluation.v03_enhanced_benchmark --workers 6
 - **v0.2（扩展锦囊）**：MAPPO 对概率规则 **55.8%–57.7%**、对固定规则 **57.4%–60.5%**；模仿预热约束版 `anchored_final` 对固定规则 **60.1%–63.3%**。
 - **v0.3（实体牌与判定，修复前历史批次）**：结构化概率 `structure_111` 对 `fixed` **54.75%**；12 种子 MAPPO 对 `fixed` **55.5%**（200 万节点长训练 **59.83%**，对 `structure_111` **50.67%**）；16384 步规则续局+根先验 ISMCTS 对 `fixed` **67.50%**、对 `structure_111` **63.33%**。
 
-### 2. 2026-12-24 缺陷修复与增强架构实测（详见 [V03_ENHANCED_BENCHMARK_20261224.md](docs/experiments/V03_ENHANCED_BENCHMARK_20261224.md)）
-- **核心缺陷修复**：修复 v0.3 中【决斗/南蛮入侵】无法用实体【杀】响应的引擎 Bug（`expanded.py`），以及 `evaluate_state` 漏算重复手牌张数的估值 Bug（`agents/search/agent.py`）。
+### 2. 2026-12-24 回归修复与增强架构实测（详见 [V03_ENHANCED_BENCHMARK_20261224.md](docs/experiments/V03_ENHANCED_BENCHMARK_20261224.md)）
+- **核心缺陷修复**：修复 v0.3 中【决斗/南蛮入侵】无法用实体【杀】响应、公开装备顺走归属追踪、观测日志嵌套拷贝隔离、弃牌组合枚举、`ordered_aoe` 顺位救桃、以及 `evaluate_state` 漏算重复手牌张数与判定区估值。
 - **热路径提速**：`BeliefSearchAgent` 决策提速 **15.4×**，`RuleGuidedISMCTS` 提速 **2.5×**。
 - **零矛盾演绎负向推断**：200 局 v0.3 审计中 **0 次矛盾**，无须校准即显著降低【闪】（Brier −0.01185 / LogLoss −0.03984）与【杀】（Brier −0.01537 / LogLoss −0.04151）的预测误差。
 - **增强型 ISMCTS（`EnhancedInformationSetMCTSAgent`）**：在修复后 v0.3 上，同 4096 步预算且耗时更低时，正面击败原版 `prior_rule_material` 达 **72.50%（29/0/11，CI95 [62.5%, 82.5%]）**，对 `FixedRuleAgent` 达 **58.33%（h=24）/ 61.67%（h=16）**（原版仅 35.00%），对 `structure_111` 达 **55.00%**；同等 0.15s/决策墙钟时间下击败原版 `TimedRuleGuidedISMCTS` 达 **65.00%（26/0/14，CI95 [50.0%, 80.0%]）**。

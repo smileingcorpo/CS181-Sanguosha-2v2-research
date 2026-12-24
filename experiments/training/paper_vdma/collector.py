@@ -12,7 +12,7 @@ from sgs2v2.agents.baselines.fixed import FixedRuleAgent
 from sgs2v2.agents.mappo.features import (ACTION_DIM, OBS_DIM, encode_observation, encode_actions, encode_action,
                                          encode_critic, onehot, codec_for_ruleset)
 from sgs2v2.agents.paper_vdma.networks import actor_distribution
-from experiments.training.rollouts import team_step
+from experiments.training.rollouts import opponent_action, team_step
 
 
 def critic_features(game, team, previous):
@@ -85,7 +85,7 @@ class Collector:
         self.memories[i] = [torch.zeros(self.hidden) for _ in range(4)]
         g = self.games[i]
         while not g.terminal and g.players[g.current]['team'] != self.teams[i]:
-            g.step(self.opponent.choose_action(g.observe(g.current)))
+            g.step(opponent_action(g, self.opponent))
         if g.terminal:
             raise RuntimeError('Game ended before first allied decision')
 
