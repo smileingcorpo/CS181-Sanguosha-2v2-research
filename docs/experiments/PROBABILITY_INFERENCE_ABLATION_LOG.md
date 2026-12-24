@@ -37,10 +37,10 @@
 
 ## 代码与执行记录
 
-- 推断开关：`sgs2v2/heuristic_agent.py`，新增 `HeuristicAgent(..., inference_mode="full" | "prior_only")`；默认仍是 `full`，旧调用方式兼容。
-- 评测脚本：`experiments/ablate_probability_inference.py`；逐场写入检查点，可用 `--resume` 续跑。
-- 新增测试：`tests/test_probability_inference_ablation.py`；验证固定先验不随公开弃牌/历史改变、策略仍输出合法动作、未知模式报错。
+- 推断开关：`sgs2v2/agents/probability/agent.py`，新增 `HeuristicAgent(..., inference_mode="full" | "prior_only")`；默认仍是 `full`，旧调用方式兼容。
+- 评测脚本：`experiments/evaluation/ablate_probability_inference.py`；逐场写入检查点，可用 `--resume` 续跑。
+- 新增测试：`tests/evaluation/test_probability_inference_ablation.py`；验证固定先验不随公开弃牌/历史改变、策略仍输出合法动作、未知模式报错。
 - 数据：`generated_data/probability_inference_ablation_20261208.json`（600条逐局结果、策略配置、种子、耗时、配对汇总和源代码哈希）。
-- 命令：`python -m experiments.ablate_probability_inference --games-per-side 50 --seed 910000 --out generated_data/probability_inference_ablation_20261208.json`。
+- 命令：`python -m experiments.evaluation.ablate_probability_inference --games-per-side 50 --seed 910000 --out generated_data/probability_inference_ablation_20261208.json`。
 - 执行中首次在第3组对战时遇到 Windows 文件替换权限错误；当时已完成的217局检查点保留。修改为直接写检查点并增加 `--resume` 后，从已有数据续跑，最终600局全部完成，没有重复已记录局次。初次脚本版本哈希记录在JSON的 `source_sha256`；续跑版本哈希记录在 `execution_segments`。
 - 验证：`python -m unittest discover -s tests -v`，42项通过。

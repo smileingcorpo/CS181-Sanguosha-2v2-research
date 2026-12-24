@@ -1,0 +1,28 @@
+﻿{
+    "pid":  38636,
+    "started":  "2026-12-21T13:14:15.8655459+08:00",
+    "arguments":  [
+                      "-B",
+                      "-m",
+                      "experiments.evaluation.probability_fixed_diagnosis",
+                      "--out",
+                      "generated_data/probability_fixed_diagnosis_20261221",
+                      "--pairs",
+                      "400",
+                      "--seed",
+                      "98500000",
+                      "--samples",
+                      "64",
+                      "--diagnostic-games",
+                      "100",
+                      "--diagnostic-seed",
+                      "98600000",
+                      "--nodes-per-game",
+                      "8",
+                      "--rollouts",
+                      "64",
+                      "--workers",
+                      "4"
+                  ],
+    "output":  "generated_data/probability_fixed_diagnosis_20261221"
+}

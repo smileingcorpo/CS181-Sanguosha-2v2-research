@@ -18,7 +18,7 @@ Do the three existing leaf evaluation functions (`hp_only`, `material`, `tactica
 This measures performance against one frozen heuristic opponent, not general strength. The sampled hidden worlds induce a perfect-information approximation inside each search rollout. The evaluator variants are the project's current simple leaf scores, not a calibrated win-probability model.
 
 ## Execution record
-Implementation: `experiments/benchmark_search_depth.py --full-factorial`; the run's `report.json`, `STATUS.md`, `games/`, and `progress/` contain exact source hashes, configurations, per-game records, and checkpoints. Results will be appended after the run ends.
+Implementation: `experiments/search/benchmark_search_depth.py --full-factorial`; the run's `report.json`, `STATUS.md`, `games/`, and `progress/` contain exact source hashes, configurations, per-game records, and checkpoints. Results will be appended after the run ends.
 
 ## Continuation, 2026-12-10
 
@@ -28,7 +28,7 @@ Continuation targets 100 complete seed pairs (200 games per profile) for all 16 
 
 The continuation directory is `generated_data/search_tree_factorial_200games_20261210/`. `win_rate_60games_initial.png` preserves the initial figure, while `win_rate_by_depth.png` updates as complete seed pairs accumulate. Curves show wins divided by games (draws do not count as wins); shaded areas are 95% paired-seed bootstrap intervals for each curve, not intervals for differences between curves. `combined_summary.json` includes score rates and paired evaluator contrasts. Results remain specific to the frozen heuristic opponent and sampled-world approximate minimax.
 
-Command: `python -B -u -m experiments.continue_search_factorial --original <original_run_directory> --output <continuation_directory> --target-seeds 100 --workers 3`, executed from the continuation source snapshot. Full suite: 60 tests passed before launch.
+Command: `python -B -u -m experiments.continue_search_factorial --original <original_run_directory> --output <continuation_directory> --target-seeds 100 --workers 3`, executed from the continuation source snapshot (which retains the original module layout). The current workspace entry is `experiments.search.continue_search_factorial`; old runs must resume with the frozen snapshot and its original command. Full suite: 60 tests passed before launch.
 
 ## Checkpoint recovery, 2026-12-10
 

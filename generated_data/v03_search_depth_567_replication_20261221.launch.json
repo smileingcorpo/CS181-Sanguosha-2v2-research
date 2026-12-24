@@ -1,0 +1,31 @@
+﻿{
+    "pid":  73884,
+    "started":  "2026-12-21T02:06:32.8433271+08:00",
+    "args":  [
+                 "-B",
+                 "-m",
+                 "experiments.evaluation.expanded_search_study",
+                 "--out",
+                 "generated_data/v03_search_depth_567_replication_20261221",
+                 "--ruleset",
+                 "v0.3",
+                 "--pairs",
+                 "60",
+                 "--seed",
+                 "98400000",
+                 "--depths",
+                 "5",
+                 "6",
+                 "7",
+                 "--evaluators",
+                 "material",
+                 "--opponents",
+                 "fixed",
+                 "probability",
+                 "--samples",
+                 "1",
+                 "--workers",
+                 "4"
+             ],
+    "output":  "generated_data/v03_search_depth_567_replication_20261221"
+}

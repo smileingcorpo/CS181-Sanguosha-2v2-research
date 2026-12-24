@@ -46,11 +46,11 @@ Information-mode results were identical under both scoring settings. No win-rate
 
 ## Reproduction and audit
 
-- Command: `python -u -m experiments.ablate_scoring_inference --games-per-side 50 --seed 930000 --out generated_data/scoring_inference_ablation_20261208.json`
+- Command: `python -u -m experiments.evaluation.ablate_scoring_inference --games-per-side 50 --seed 930000 --out generated_data/scoring_inference_ablation_20261208.json`
 - Status: complete; 900 per-game records; 9 matchups with 100 games each. JSON stores configuration, seeds, game outcomes, turn counts, elapsed time, and source SHA-256 hashes.
-- CLI check: `python -m experiments.ablate_scoring_inference --help` succeeded.
+- CLI check: `python -m experiments.evaluation.ablate_scoring_inference --help` succeeded.
 - Full test suite: `python -m unittest discover -s tests -v`; 43 tests passed.
-- Script: `experiments/ablate_scoring_inference.py`.
+- Script: `experiments/evaluation/ablate_scoring_inference.py`.
 - Per-game data and summary: `generated_data/scoring_inference_ablation_20261208.json`.
 
 ## Audit correction (2026-12-09)

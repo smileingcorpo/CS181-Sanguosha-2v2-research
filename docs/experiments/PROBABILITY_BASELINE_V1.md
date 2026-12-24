@@ -60,7 +60,7 @@ python .\fit_probability_calibrator.py `
 ### 4. 在程序中调用
 
 ```python
-from sgs2v2.probability_inference import estimate_hand_beliefs, load_calibrator
+from sgs2v2.inference.probability_inference import estimate_hand_beliefs, load_calibrator
 
 # 示例：当前玩家视角下，未知牌池共 20 张，其中有 4 张【闪】、2 张【桃】；
 # 目标对手有 3 张手牌。这里的数值仅作调用示例。

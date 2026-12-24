@@ -47,7 +47,7 @@ Full machine-readable results: `generated_data/round_robin_longrun.json`.
 ## Reproduction
 
 ```powershell
-python -m experiments.round_robin_benchmark --games-per-side 150 --seed 320000 --out generated_data/round_robin_longrun.json
+python -m experiments.evaluation.round_robin_benchmark --games-per-side 150 --seed 320000 --out generated_data/round_robin_longrun.json
 ```
 
 The full run tested 15 pairings, 4,500 games, and took 377.2 seconds on the current machine. The repository's 33 unit tests also passed after adding the benchmark.

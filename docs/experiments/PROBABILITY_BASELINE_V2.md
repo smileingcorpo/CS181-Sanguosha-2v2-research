@@ -50,11 +50,11 @@ v2 在 v1 的未知牌池估计上，增加一项信息状态：**当前行动�
 ## 调用 API
 
 ```python
-from sgs2v2.probability_inference import (
+from sgs2v2.inference.probability_inference import (
     estimate_hand_beliefs_with_knowledge,
     load_calibrator,
 )
-from sgs2v2.private_card_knowledge import known_cards_by_seat
+from sgs2v2.inference.private_card_knowledge import known_cards_by_seat
 
 # obs 必须来自当前行动者自己的 observe(seat)，不能传 full_state。
 known = known_cards_by_seat(obs["log"], viewer=obs["viewer"])

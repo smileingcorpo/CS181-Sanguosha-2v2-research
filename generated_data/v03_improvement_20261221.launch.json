@@ -1,0 +1,22 @@
+﻿{
+    "note":  "Hidden controller; no wall-time cutoff; finite 2M decisions/model, six models, then paired independent benchmark",
+    "pid":  62380,
+    "cwd":  "D:\\My Files\\College\\computer science\\CS181\\final_pj_codework",
+    "command":  [
+                    "C:\\Users\\longh\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+                    "-u",
+                    "-B",
+                    "-m",
+                    "experiments.training.run_v03_improvement",
+                    "--out",
+                    "generated_data/v03_improvement_20261221",
+                    "--steps",
+                    "2000000",
+                    "--seeds",
+                    "733",
+                    "811",
+                    "907",
+                    "--workers",
+                    "2"
+                ]
+}

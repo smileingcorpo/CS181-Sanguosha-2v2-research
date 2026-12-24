@@ -1,0 +1,501 @@
+{
+  "ruleset": "v0.3",
+  "status": "frozen-custom-research-deck",
+  "card_total": 79,
+  "kind_total": 17,
+  "card_counts": {
+    "kill": 24,
+    "dodge": 12,
+    "peach": 8,
+    "draw2": 4,
+    "dismantle": 4,
+    "steal": 4,
+    "weapon": 4,
+    "offensive_horse": 2,
+    "defensive_horse": 2,
+    "duel": 3,
+    "savage_assault": 2,
+    "archery_attack": 1,
+    "god_salvation": 1,
+    "amazing_grace": 2,
+    "indulgence": 3,
+    "supply_shortage": 2,
+    "lightning": 1
+  },
+  "cards": [
+    {
+      "kind": "weapon",
+      "suit": "spade",
+      "rank": 10,
+      "card_id": "v03-001"
+    },
+    {
+      "kind": "dodge",
+      "suit": "heart",
+      "rank": 4,
+      "card_id": "v03-002"
+    },
+    {
+      "kind": "kill",
+      "suit": "club",
+      "rank": 11,
+      "card_id": "v03-003"
+    },
+    {
+      "kind": "peach",
+      "suit": "diamond",
+      "rank": 5,
+      "card_id": "v03-004"
+    },
+    {
+      "kind": "dodge",
+      "suit": "spade",
+      "rank": 12,
+      "card_id": "v03-005"
+    },
+    {
+      "kind": "weapon",
+      "suit": "heart",
+      "rank": 6,
+      "card_id": "v03-006"
+    },
+    {
+      "kind": "kill",
+      "suit": "club",
+      "rank": 13,
+      "card_id": "v03-007"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 7,
+      "card_id": "v03-008"
+    },
+    {
+      "kind": "amazing_grace",
+      "suit": "spade",
+      "rank": 1,
+      "card_id": "v03-009"
+    },
+    {
+      "kind": "kill",
+      "suit": "heart",
+      "rank": 8,
+      "card_id": "v03-010"
+    },
+    {
+      "kind": "dodge",
+      "suit": "club",
+      "rank": 2,
+      "card_id": "v03-011"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 9,
+      "card_id": "v03-012"
+    },
+    {
+      "kind": "kill",
+      "suit": "spade",
+      "rank": 3,
+      "card_id": "v03-013"
+    },
+    {
+      "kind": "dodge",
+      "suit": "heart",
+      "rank": 10,
+      "card_id": "v03-014"
+    },
+    {
+      "kind": "amazing_grace",
+      "suit": "club",
+      "rank": 4,
+      "card_id": "v03-015"
+    },
+    {
+      "kind": "peach",
+      "suit": "diamond",
+      "rank": 11,
+      "card_id": "v03-016"
+    },
+    {
+      "kind": "steal",
+      "suit": "spade",
+      "rank": 5,
+      "card_id": "v03-017"
+    },
+    {
+      "kind": "kill",
+      "suit": "heart",
+      "rank": 12,
+      "card_id": "v03-018"
+    },
+    {
+      "kind": "dodge",
+      "suit": "club",
+      "rank": 6,
+      "card_id": "v03-019"
+    },
+    {
+      "kind": "dodge",
+      "suit": "diamond",
+      "rank": 13,
+      "card_id": "v03-020"
+    },
+    {
+      "kind": "weapon",
+      "suit": "spade",
+      "rank": 7,
+      "card_id": "v03-021"
+    },
+    {
+      "kind": "dodge",
+      "suit": "heart",
+      "rank": 1,
+      "card_id": "v03-022"
+    },
+    {
+      "kind": "dodge",
+      "suit": "club",
+      "rank": 8,
+      "card_id": "v03-023"
+    },
+    {
+      "kind": "peach",
+      "suit": "diamond",
+      "rank": 2,
+      "card_id": "v03-024"
+    },
+    {
+      "kind": "duel",
+      "suit": "spade",
+      "rank": 9,
+      "card_id": "v03-025"
+    },
+    {
+      "kind": "defensive_horse",
+      "suit": "heart",
+      "rank": 3,
+      "card_id": "v03-026"
+    },
+    {
+      "kind": "offensive_horse",
+      "suit": "club",
+      "rank": 10,
+      "card_id": "v03-027"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 4,
+      "card_id": "v03-028"
+    },
+    {
+      "kind": "kill",
+      "suit": "spade",
+      "rank": 11,
+      "card_id": "v03-029"
+    },
+    {
+      "kind": "kill",
+      "suit": "heart",
+      "rank": 5,
+      "card_id": "v03-030"
+    },
+    {
+      "kind": "indulgence",
+      "suit": "club",
+      "rank": 12,
+      "card_id": "v03-031"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 6,
+      "card_id": "v03-032"
+    },
+    {
+      "kind": "supply_shortage",
+      "suit": "spade",
+      "rank": 13,
+      "card_id": "v03-033"
+    },
+    {
+      "kind": "peach",
+      "suit": "heart",
+      "rank": 7,
+      "card_id": "v03-034"
+    },
+    {
+      "kind": "dodge",
+      "suit": "club",
+      "rank": 1,
+      "card_id": "v03-035"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 8,
+      "card_id": "v03-036"
+    },
+    {
+      "kind": "offensive_horse",
+      "suit": "spade",
+      "rank": 2,
+      "card_id": "v03-037"
+    },
+    {
+      "kind": "indulgence",
+      "suit": "heart",
+      "rank": 9,
+      "card_id": "v03-038"
+    },
+    {
+      "kind": "draw2",
+      "suit": "club",
+      "rank": 3,
+      "card_id": "v03-039"
+    },
+    {
+      "kind": "archery_attack",
+      "suit": "diamond",
+      "rank": 10,
+      "card_id": "v03-040"
+    },
+    {
+      "kind": "kill",
+      "suit": "spade",
+      "rank": 4,
+      "card_id": "v03-041"
+    },
+    {
+      "kind": "draw2",
+      "suit": "heart",
+      "rank": 11,
+      "card_id": "v03-042"
+    },
+    {
+      "kind": "dodge",
+      "suit": "club",
+      "rank": 5,
+      "card_id": "v03-043"
+    },
+    {
+      "kind": "draw2",
+      "suit": "diamond",
+      "rank": 12,
+      "card_id": "v03-044"
+    },
+    {
+      "kind": "kill",
+      "suit": "spade",
+      "rank": 6,
+      "card_id": "v03-045"
+    },
+    {
+      "kind": "savage_assault",
+      "suit": "heart",
+      "rank": 13,
+      "card_id": "v03-046"
+    },
+    {
+      "kind": "steal",
+      "suit": "club",
+      "rank": 7,
+      "card_id": "v03-047"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 1,
+      "card_id": "v03-048"
+    },
+    {
+      "kind": "steal",
+      "suit": "spade",
+      "rank": 8,
+      "card_id": "v03-049"
+    },
+    {
+      "kind": "lightning",
+      "suit": "heart",
+      "rank": 2,
+      "card_id": "v03-050"
+    },
+    {
+      "kind": "weapon",
+      "suit": "club",
+      "rank": 9,
+      "card_id": "v03-051"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 3,
+      "card_id": "v03-052"
+    },
+    {
+      "kind": "dodge",
+      "suit": "spade",
+      "rank": 10,
+      "card_id": "v03-053"
+    },
+    {
+      "kind": "kill",
+      "suit": "heart",
+      "rank": 4,
+      "card_id": "v03-054"
+    },
+    {
+      "kind": "kill",
+      "suit": "club",
+      "rank": 11,
+      "card_id": "v03-055"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 5,
+      "card_id": "v03-056"
+    },
+    {
+      "kind": "peach",
+      "suit": "spade",
+      "rank": 12,
+      "card_id": "v03-057"
+    },
+    {
+      "kind": "draw2",
+      "suit": "heart",
+      "rank": 6,
+      "card_id": "v03-058"
+    },
+    {
+      "kind": "duel",
+      "suit": "club",
+      "rank": 13,
+      "card_id": "v03-059"
+    },
+    {
+      "kind": "duel",
+      "suit": "diamond",
+      "rank": 7,
+      "card_id": "v03-060"
+    },
+    {
+      "kind": "dismantle",
+      "suit": "spade",
+      "rank": 1,
+      "card_id": "v03-061"
+    },
+    {
+      "kind": "kill",
+      "suit": "heart",
+      "rank": 8,
+      "card_id": "v03-062"
+    },
+    {
+      "kind": "steal",
+      "suit": "club",
+      "rank": 2,
+      "card_id": "v03-063"
+    },
+    {
+      "kind": "peach",
+      "suit": "diamond",
+      "rank": 9,
+      "card_id": "v03-064"
+    },
+    {
+      "kind": "savage_assault",
+      "suit": "spade",
+      "rank": 3,
+      "card_id": "v03-065"
+    },
+    {
+      "kind": "defensive_horse",
+      "suit": "heart",
+      "rank": 10,
+      "card_id": "v03-066"
+    },
+    {
+      "kind": "indulgence",
+      "suit": "club",
+      "rank": 4,
+      "card_id": "v03-067"
+    },
+    {
+      "kind": "dismantle",
+      "suit": "diamond",
+      "rank": 11,
+      "card_id": "v03-068"
+    },
+    {
+      "kind": "god_salvation",
+      "suit": "spade",
+      "rank": 5,
+      "card_id": "v03-069"
+    },
+    {
+      "kind": "dismantle",
+      "suit": "heart",
+      "rank": 12,
+      "card_id": "v03-070"
+    },
+    {
+      "kind": "dodge",
+      "suit": "club",
+      "rank": 6,
+      "card_id": "v03-071"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 13,
+      "card_id": "v03-072"
+    },
+    {
+      "kind": "peach",
+      "suit": "spade",
+      "rank": 7,
+      "card_id": "v03-073"
+    },
+    {
+      "kind": "peach",
+      "suit": "heart",
+      "rank": 1,
+      "card_id": "v03-074"
+    },
+    {
+      "kind": "kill",
+      "suit": "club",
+      "rank": 8,
+      "card_id": "v03-075"
+    },
+    {
+      "kind": "kill",
+      "suit": "diamond",
+      "rank": 2,
+      "card_id": "v03-076"
+    },
+    {
+      "kind": "supply_shortage",
+      "suit": "spade",
+      "rank": 9,
+      "card_id": "v03-077"
+    },
+    {
+      "kind": "kill",
+      "suit": "heart",
+      "rank": 3,
+      "card_id": "v03-078"
+    },
+    {
+      "kind": "dismantle",
+      "suit": "club",
+      "rank": 10,
+      "card_id": "v03-079"
+    }
+  ]
+}

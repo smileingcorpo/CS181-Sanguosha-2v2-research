@@ -39,8 +39,8 @@
 
 ## 代码和数据
 
-- 评测入口：`experiments/benchmark_belief_rollout.py`
-- 基础智能体：`sgs2v2/belief_rollout_agent.py`
+- 评测入口：`experiments/evaluation/benchmark_belief_rollout.py`
+- 基础智能体：`sgs2v2/agents/rollout/agent.py`
 - 正式逐局数据：`generated_data/belief_rollout_vs_random_20261208.json`、`generated_data/belief_rollout_vs_balanced_20261208.json`
 - 规则对随机对照：`generated_data/heuristic_vs_random_control_20261208.json`
 - 试跑数据：`generated_data/belief_rollout_pilot_20261208.json`
@@ -50,7 +50,7 @@ JSON保存每局种子、基础版阵营、胜负、回合数、决策数、动�
 复现命令（从项目根目录运行，输出使用新文件名）：
 
 ```powershell
-python -m experiments.benchmark_belief_rollout --samples 4 --games-per-side 10 --seed 860000 --opponents random balanced --out generated_data/belief_rollout_new_run.json
+python -m experiments.evaluation.benchmark_belief_rollout --samples 4 --games-per-side 10 --seed 860000 --opponents random balanced --out generated_data/belief_rollout_new_run.json
 ```
 
 39项自动化测试全部通过，包括新增的胜/平/负计分和配对统计检查。

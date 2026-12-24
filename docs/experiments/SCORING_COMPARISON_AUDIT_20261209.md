@@ -13,7 +13,7 @@
 命令：
 
 ```powershell
-python -u -m experiments.audit_scoring_comparison --source generated_data/scoring_inference_ablation_20261208.json --out generated_data/scoring_comparison_audit_20261209.json
+python -u -m experiments.evaluation.audit_scoring_comparison --source generated_data/scoring_inference_ablation_20261208.json --out generated_data/scoring_comparison_audit_20261209.json
 ```
 
 ## 评分项是否真的产生变化
@@ -49,8 +49,8 @@ python -u -m experiments.audit_scoring_comparison --source generated_data/scorin
 
 ## 文件
 
-- 审计脚本：`experiments/audit_scoring_comparison.py`
+- 审计脚本：`experiments/evaluation/audit_scoring_comparison.py`
 - 逐局审计数据、行动摘要及诊断：`generated_data/scoring_comparison_audit_20261209.json`
 - 原始数据：`generated_data/scoring_inference_ablation_20261208.json`
 - 原实验记录（统计解释已更正）：`docs/experiments/SCORING_INFERENCE_ABLATION_LOG.md`
-- 回归测试：`tests/test_scoring_comparison_audit.py`
+- 回归测试：`tests/evaluation/test_scoring_comparison_audit.py`

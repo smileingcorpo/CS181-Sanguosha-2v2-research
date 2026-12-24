@@ -50,15 +50,15 @@
 
 ## 实现和执行记录
 
-- 修改 `sgs2v2/heuristic_agent.py`：`HeuristicAgent(..., inference_mode=...)` 现支持 `deck_prior`、`state_only`、`history_plus_state`。默认仍使用历史＋当前公开状态；旧参数名 `prior_only`、`full` 保留为兼容别名。
-- `experiments/ablate_probability_evidence.py`：三层信息模式的配对对战与随机基线，逐局检查点，支持 `--resume`。
-- `tests/test_probability_inference_ablation.py`：验证牌堆先验不受本局弃牌影响、当前公开牌面会影响 `state_only`、历史精确牌信息只影响 `history_plus_state`、代理仍输出合法动作。全量测试43项通过。
-- 运行命令：`python -m experiments.ablate_probability_evidence --games-per-side 50 --seed 920000 --out generated_data/probability_prior_evidence_experiment_20261208.json`。
+- 修改 `sgs2v2/agents/probability/agent.py`：`HeuristicAgent(..., inference_mode=...)` 现支持 `deck_prior`、`state_only`、`history_plus_state`。默认仍使用历史＋当前公开状态；旧参数名 `prior_only`、`full` 保留为兼容别名。
+- `experiments/evaluation/ablate_probability_evidence.py`：三层信息模式的配对对战与随机基线，逐局检查点，支持 `--resume`。
+- `tests/evaluation/test_probability_inference_ablation.py`：验证牌堆先验不受本局弃牌影响、当前公开牌面会影响 `state_only`、历史精确牌信息只影响 `history_plus_state`、代理仍输出合法动作。全量测试43项通过。
+- 运行命令：`python -m experiments.evaluation.ablate_probability_evidence --games-per-side 50 --seed 920000 --out generated_data/probability_prior_evidence_experiment_20261208.json`。
 - 运行共600局，全部完成；无中断、无重复记录。原先的“推断模式×调参”实验仍独立保留在 `PROBABILITY_INFERENCE_ABLATION_LOG.md`，不可与本次信息来源分层实验混为同一结论。
 
 ## 代码/结果文件
 
-- 概率信息模式：`sgs2v2/heuristic_agent.py`
-- 实验脚本：`experiments/ablate_probability_evidence.py`
-- 测试：`tests/test_probability_inference_ablation.py`
+- 概率信息模式：`sgs2v2/agents/probability/agent.py`
+- 实验脚本：`experiments/evaluation/ablate_probability_evidence.py`
+- 测试：`tests/evaluation/test_probability_inference_ablation.py`
 - 逐局JSON及汇总：`generated_data/probability_prior_evidence_experiment_20261208.json`

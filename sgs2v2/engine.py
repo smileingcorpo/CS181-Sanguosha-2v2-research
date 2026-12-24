@@ -32,8 +32,38 @@ class IllegalAction(ValueError):
     """Raised when an action is not legal in the current decision state."""
 
 
+def card_kind(card: Any) -> str:
+    """Return the rules-level kind for legacy strings or physical card objects."""
+    return getattr(card, "kind", card)
+
+
+def card_kind_counts(cards) -> Counter:
+    return Counter(card_kind(card) for card in cards)
+
+
+EXPANDED_CARD_COUNTS = {**CARD_COUNTS, "duel": 3, "savage_assault": 2,
+                        "archery_attack": 1, "god_salvation": 1, "amazing_grace": 2}
+PHYSICAL_CARD_COUNTS = {**EXPANDED_CARD_COUNTS, "indulgence": 3,
+                        "supply_shortage": 2, "lightning": 1}
+RULESETS = {"v0.1": CARD_COUNTS, "v0.2": EXPANDED_CARD_COUNTS,
+            "v0.3": PHYSICAL_CARD_COUNTS}
+
+
 class Game:
-    def __init__(self, seed: int | None = None):
+    def __new__(cls, seed=None, ruleset="v0.1"):
+        if cls is Game and ruleset == "v0.2":
+            from .expanded import ExpandedGame
+            return object.__new__(ExpandedGame)
+        if cls is Game and ruleset == "v0.3":
+            from .physical import PhysicalGame
+            return object.__new__(PhysicalGame)
+        return object.__new__(cls)
+
+    def __init__(self, seed: int | None = None, ruleset: str = "v0.1"):
+        if ruleset not in RULESETS:
+            raise ValueError(f"Unknown ruleset: {ruleset}")
+        self.ruleset = ruleset
+        self.card_counts = dict(RULESETS[ruleset])
         self.seed = seed
         self.rng = random.Random(seed)
         self.reset(seed)
@@ -43,7 +73,7 @@ class Game:
             self.seed = seed
         self.rng = random.Random(self.seed)
         self.policy_rng = random.Random(None if self.seed is None else self.seed ^ 0x5A17)
-        self.deck = [card for card, count in CARD_COUNTS.items() for _ in range(count)]
+        self.deck = self._make_deck()
         self.rng.shuffle(self.deck)
         self.players = [self._new_player(i) for i in range(4)]
         self.discard_pile: list[str] = []
@@ -66,6 +96,10 @@ class Game:
         self._begin_turn(0, first_turn=True)
         self._advance_automatic()
         return self.observe(self.current)
+
+    def _make_deck(self) -> list[str]:
+        """Build the current ruleset's deck; physical rules override this hook."""
+        return [card for card, count in self.card_counts.items() for _ in range(count)]
 
     @staticmethod
     def _new_player(seat: int) -> dict[str, Any]:
@@ -182,7 +216,7 @@ class Game:
         if seat != self.current:
             return []
         player = self.players[seat]
-        hand = Counter(player["hand"])
+        hand = card_kind_counts(player["hand"])
         actions: list[dict[str, Any]] = []
 
         if self.phase == PLAY:
@@ -224,7 +258,7 @@ class Game:
             hand_list = player["hand"]
             seen: set[tuple[str, ...]] = set()
             for indices in combinations(range(len(hand_list)), excess):
-                cards = tuple(sorted(hand_list[i] for i in indices))
+                cards = tuple(sorted(card_kind(hand_list[i]) for i in indices))
                 if cards not in seen:
                     seen.add(cards)
                     actions.append({"type": "discard", "cards": list(cards)})
@@ -250,6 +284,9 @@ class Game:
         """Return only public information plus this player's own private hand."""
         own = self.players[seat]
         return {
+            "ruleset": self.ruleset,
+            "card_counts": dict(self.card_counts),
+            "resolving": list(self.resolving),
             "viewer": seat,
             "team": own["team"],
             "current_player": self.current,
@@ -278,6 +315,7 @@ class Game:
     def full_state(self) -> dict[str, Any]:
         """Debug/test snapshot; do not pass this to a playing agent."""
         return {
+            "ruleset": self.ruleset, "card_counts": dict(self.card_counts),
             "deck": list(self.deck), "players": deepcopy(self.players),
             "discard_pile": list(self.discard_pile), "resolving": list(self.resolving),
             "phase": self.phase, "current": self.current, "pending": deepcopy(self.pending),
@@ -285,13 +323,18 @@ class Game:
             "kills_used": self.kills_used, "terminal": self.terminal, "winner": self.winner,
         }
 
-    def _consume_hand_card(self, seat: int, card: str, to_resolving: bool = True) -> None:
-        self.players[seat]["hand"].remove(card)
+    def _consume_hand_card(self, seat: int, card: str, to_resolving: bool = True):
+        hand = self.players[seat]["hand"]
+        physical = next((held for held in hand if card_kind(held) == card), None)
+        if physical is None:
+            raise IllegalAction(f"Card not in hand: {card}")
+        hand.remove(physical)
         # Public action identity lets observers retire previously known copies
         # from this player's hidden hand without exposing the rest of the hand.
-        self._event("card_played", seat=seat, card=card)
+        self._event("card_played", seat=seat, card=physical)
         if to_resolving:
-            self.resolving.append(card)
+            self.resolving.append(physical)
+        return physical
 
     def _finish_resolving(self) -> None:
         self.discard_pile.extend(self.resolving)
@@ -333,17 +376,17 @@ class Game:
                 self._end_turn()
                 continue
             if self.phase == DODGE:
-                if not Counter(self.players[self.current]["hand"])["dodge"]:
+                if not card_kind_counts(self.players[self.current]["hand"])["dodge"]:
                     self._event("no_dodge", seat=self.current)
                     self._resolve_unblocked_kill()
                     continue
                 return
             if self.phase == DYING_SELF:
                 victim = self.pending["victim"]
-                if not self._alive(victim) or not Counter(self.players[victim]["hand"])["peach"]:
+                if not self._alive(victim) or not card_kind_counts(self.players[victim]["hand"])["peach"]:
                     self.pending["self_passed"] = True
                     ally = self._ally(victim)
-                    if ally is not None and Counter(self.players[ally]["hand"])["peach"]:
+                    if ally is not None and card_kind_counts(self.players[ally]["hand"])["peach"]:
                         self.current = ally
                         self.phase = DYING_ALLY
                         continue
@@ -354,7 +397,7 @@ class Game:
             if self.phase == DYING_ALLY:
                 victim = self.pending["victim"]
                 ally = self._ally(victim)
-                if ally is None or not Counter(self.players[ally]["hand"])["peach"]:
+                if ally is None or not card_kind_counts(self.players[ally]["hand"])["peach"]:
                     self._kill_player(victim)
                     self._finish_kill()
                     continue
@@ -398,9 +441,15 @@ class Game:
             self.phase = DISCARD
             self._event("end_play", seat=seat)
         elif kind == "discard":
+            discarded = []
             for card in action["cards"]:
-                self.players[seat]["hand"].remove(card)
-                self.discard_pile.append(card)
+                hand = self.players[seat]["hand"]
+                physical = next((held for held in hand if card_kind(held) == card), None)
+                if physical is None:
+                    raise IllegalAction(f"Card not in hand for discard: {card}")
+                hand.remove(physical)
+                self.discard_pile.append(physical)
+                discarded.append(physical)
             self._event("discard", seat=seat, cards=list(action["cards"]))
             self._end_turn()
         elif kind == "use_kill":
@@ -438,7 +487,7 @@ class Game:
             if self.phase == DYING_SELF:
                 self.pending["self_passed"] = True
                 ally = self._ally(victim)
-                if ally is not None and Counter(self.players[ally]["hand"])["peach"]:
+                if ally is not None and card_kind_counts(self.players[ally]["hand"])["peach"]:
                     self.current = ally
                     self.phase = DYING_ALLY
                 else:
@@ -481,13 +530,13 @@ class Game:
             self._finish_resolving()
         elif kind == "equip":
             card, slot = action["card"], action["slot"]
-            self._consume_hand_card(seat, card, to_resolving=False)
+            physical = self._consume_hand_card(seat, card, to_resolving=False)
             old = self.players[seat]["equipment"][slot]
             if old:
                 self.discard_pile.append(old)
-            self.players[seat]["equipment"][slot] = card
+            self.players[seat]["equipment"][slot] = physical
             self.active_uses += 1
-            self._event("equip", seat=seat, card=card, replaced=old)
+            self._event("equip", seat=seat, card=physical, replaced=old)
         else:
             raise IllegalAction(f"Unhandled action: {action}")
 
@@ -505,7 +554,7 @@ class Game:
         for player in self.players:
             cards.extend(player["hand"])
             cards.extend(card for card in player["equipment"].values() if card)
-        return Counter(cards)
+        return card_kind_counts(cards)
 
     def run_random_game(self, max_decisions: int = 10000) -> dict[str, Any]:
         decisions = 0

@@ -84,17 +84,17 @@
 冻结目录：`generated_data/search_tree_longrun_20261209/source_snapshot/`。在该目录下运行，run-dir为工作区中的绝对路径：
 
 ```powershell
-python -u -m experiments.benchmark_search_depth --run-dir "D:\My Files\College\computer science\CS181\final_pj_codework\generated_data\search_tree_longrun_20261209" --depths 1 2 3 4 5 --eval-depth 3 --evaluators hp_only material tactical --samples 8 --games-per-side 50 --seed 950000 --workers 3 --min-hours 8 --max-hours 8 --resume
+python -u -m experiments.search.benchmark_search_depth --run-dir "D:\My Files\College\computer science\CS181\final_pj_codework\generated_data\search_tree_longrun_20261209" --depths 1 2 3 4 5 --eval-depth 3 --evaluators hp_only material tactical --samples 8 --games-per-side 50 --seed 950000 --workers 3 --min-hours 8 --max-hours 8 --resume
 ```
 
 `--resume`对应已经存在的本次检查点。复现实验需选新的输出目录并去掉`--resume`。实验期间3个Python工作进程实际运行对局，没有用等待凑时长。停止提交的8小时预算包含恢复前已经记录的运行时间；机器关机或进程退出后不会自动开机继续。
 
 ## 文件入口
 
-- 算法：`sgs2v2/belief_search_agent.py`
-- 长期实验：`experiments/benchmark_search_depth.py`
-- 同局面测试：`experiments/benchmark_search_positions.py`
-- 新测试：`tests/test_belief_search_agent.py`、`tests/test_search_benchmark.py`
+- 算法：`sgs2v2/agents/search/agent.py`
+- 长期实验：`experiments/search/benchmark_search_depth.py`
+- 同局面测试：`experiments/search/benchmark_search_positions.py`
+- 新测试：`tests/agents/test_belief_search_agent.py`、`tests/evaluation/test_search_benchmark.py`
 - 同局面完整数据：`generated_data/search_positions_20261209.json`
 - 实时进度：`generated_data/search_tree_longrun_20261209/STATUS.md`
 - 参数、源码哈希、汇总与最终配对对比：同目录`report.json`

@@ -18,7 +18,7 @@ Both agents already use probability inference. This comparison contrasts belief 
 ## Usage
 
 ```python
-from sgs2v2.belief_rollout_agent import BeliefRolloutAgent
+from sgs2v2.agents.rollout.agent import BeliefRolloutAgent
 
 agent = BeliefRolloutAgent(samples=8, seed=123)
 action = agent.choose_action(game)  # game.current acts
@@ -28,7 +28,7 @@ action = agent.choose_action(game)  # game.current acts
 
 ## Validation status
 
-Unit tests verify legal action output, determinization card conservation/public hand sizes, reproducibility under a fixed seed, and non-mutation of the real game. The paired benchmark is available as `python -m experiments.benchmark_belief_rollout`. It swaps the candidate team on each seed, saves individual match outcomes incrementally, and reports wins/draws/losses, win rate, half-draw score rate, paired-seed bootstrap intervals, and decision time. The continuation remains uniformly random in every comparison. Initial results and their limitations are recorded in `BELIEF_ROLLOUT_EVALUATION_20261208.md`.
+Unit tests verify legal action output, determinization card conservation/public hand sizes, reproducibility under a fixed seed, and non-mutation of the real game. The paired benchmark is available as `python -m experiments.evaluation.benchmark_belief_rollout`. It swaps the candidate team on each seed, saves individual match outcomes incrementally, and reports wins/draws/losses, win rate, half-draw score rate, paired-seed bootstrap intervals, and decision time. The continuation remains uniformly random in every comparison. Initial results and their limitations are recorded in `BELIEF_ROLLOUT_EVALUATION_20261208.md`.
 
 
 ## Reproduce the initial comparison
@@ -36,7 +36,7 @@ Unit tests verify legal action output, determinization card conservation/public 
 From the project root (choose a new output path for each run):
 
 ```powershell
-python -m experiments.benchmark_belief_rollout --samples 4 --games-per-side 10 --seed 860000 --out generated_data/belief_rollout_new_run.json
+python -m experiments.evaluation.benchmark_belief_rollout --samples 4 --games-per-side 10 --seed 860000 --out generated_data/belief_rollout_new_run.json
 ```
 
 `--games-per-side 10` means ten seed pairs, or twenty matches **per opponent**. Each team has two instances of the same candidate algorithm, with separate per-seat random seeds and decision counters. Both teammates use only their own observation to construct the sampled hands; no calibration file is loaded. The frozen balanced opponent is `HeuristicAgent(AgentParams())`. Random opponents choose uniformly among legal actions. The candidate is not retrained or tuned during evaluation.

@@ -64,7 +64,7 @@
 
 ```python
 import json
-from sgs2v2.heuristic_agent import HeuristicAgent
+from sgs2v2.agents.probability.agent import HeuristicAgent
 from sgs2v2.engine import Game
 
 model = json.load(open("generated_data/probability_calibrator_agent_policy.json", encoding="utf-8"))
@@ -84,8 +84,8 @@ print(game.winner)
 
 ```powershell
 python -m unittest -v
-python -m experiments.agent_benchmark --opponent random --games-per-side 500 --seed 100000 --calibrator generated_data/probability_calibrator_agent_policy.json --out generated_data/agent_benchmark_random_500.json
-python -m experiments.tune_heuristic_agent --games-per-side 30 --seed 64000 --calibrator generated_data/probability_calibrator_agent_policy.json --out generated_data/heuristic_tuning_symmetric_train.json
+python -m experiments.evaluation.agent_benchmark --opponent random --games-per-side 500 --seed 100000 --calibrator generated_data/probability_calibrator_agent_policy.json --out generated_data/agent_benchmark_random_500.json
+python -m experiments.tuning.tune_heuristic_agent --games-per-side 30 --seed 64000 --calibrator generated_data/probability_calibrator_agent_policy.json --out generated_data/heuristic_tuning_symmetric_train.json
 ```
 
 ## 褰撳墠杈圭晫
