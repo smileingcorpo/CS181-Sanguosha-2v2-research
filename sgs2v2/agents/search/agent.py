@@ -28,11 +28,13 @@ HAND_WEIGHTS = {"kill": .6, "dodge": .8, "peach": 1., "draw2": 1.2,
                 "indulgence": .9, "supply_shortage": .9, "lightning": .35}
 GEAR_WEIGHTS = {"weapon": .8, "offensive_horse": .6, "defensive_horse": .6}
 DEFAULT_EVALUATORS = ("hp_only", "material", "tactical")
-TYPE_EVALUATORS = (*DEFAULT_EVALUATORS, "tactical_judgment")
-COUNT_EVALUATORS = {f"{name}_count": name for name in TYPE_EVALUATORS if name != "hp_only"}
-EVALUATORS = (*TYPE_EVALUATORS, *COUNT_EVALUATORS)
+DEFAULT_EVALUATORS = ("hp_only", "material", "tactical", "tactical_judgment", "material_judgment")
+COUNT_EVALUATORS = {f"{name}_count": name for name in DEFAULT_EVALUATORS if name != "hp_only"}
+TYPE_EVALUATORS = {f"{name}_type": name for name in DEFAULT_EVALUATORS if name != "hp_only"}
+EVALUATORS = (*DEFAULT_EVALUATORS, *COUNT_EVALUATORS, *TYPE_EVALUATORS)
 JUDGMENT_WEIGHTS = {"indulgence": 2.0, "supply_shortage": 1.65,
                     "lightning_hit": 4.5, "lightning_transfer_discount": .5}
+JUDGMENT_PENALTIES = {"indulgence": 1.6, "supply_shortage": 1.4, "lightning": 0.45}
 LEAF_CONFIG = {"alive": 6., "hp": 1.5, "hand": HAND_WEIGHTS,
                "equipment": GEAR_WEIGHTS, "scale": 8., "nonterminal_bound": .95,
                "tactical": {"low_hp_dodge": .8, "critical_peach": 1.2, "reachable_kill_target": .3},
@@ -77,8 +79,8 @@ def evaluate_state(game: Game, team: int, evaluator: str = "material") -> float:
         raise ValueError("Unknown evaluator")
     if game.terminal:
         return 0. if game.winner is None else 1. if game.winner == team else -1.
-    by_count = evaluator in COUNT_EVALUATORS
-    evaluator = COUNT_EVALUATORS.get(evaluator, evaluator)
+    by_count = evaluator not in TYPE_EVALUATORS or evaluator == "hp_only"
+    evaluator = COUNT_EVALUATORS.get(evaluator, TYPE_EVALUATORS.get(evaluator, evaluator))
     total = 0.
     for p in game.players:
         if not p["alive"]:
@@ -91,6 +93,13 @@ def evaluate_state(game: Game, team: int, evaluator: str = "material") -> float:
             else:
                 material += sum(HAND_WEIGHTS[c] for c in hand)
             material += sum(GEAR_WEIGHTS[slot] for slot, card in p["equipment"].items() if card)
+        if evaluator == "material_judgment":
+            for jcard in p.get("judgment_area", ()):
+                jkind = card_kind(jcard)
+                penalty = JUDGMENT_PENALTIES.get(jkind, 0.0)
+                if jkind == "lightning" and p["hp"] <= 3:
+                    penalty += 0.35
+                material -= penalty
         if evaluator in ("tactical", "tactical_judgment"):
             material += .8 * (p["hp"] <= 2 and hand["dodge"] > 0)
             material += 1.2 * (p["hp"] <= 1 and hand["peach"] > 0)
@@ -159,6 +168,7 @@ def complete_observation(obs: dict, sampled_hands: dict[int, dict[str, int]], se
     elif sim.ruleset == "v0.3":
         sim.effect = deepcopy(obs.get("effect"))
     sim.log = []  # History has already conditioned the samples; no leaf/order function uses it.
+    sim.record_log = True
     sim.turn_count = obs["turn_count"]
     sim.current = obs["current_player"]
     sim.phase = obs["phase"]
@@ -190,6 +200,23 @@ class SearchStats:
     cpu_seconds: float = 0.
 
 
+MOVE_ORDER = {
+    "play_rescue_peach": 0, "play_dodge": 1, "play_response_kill": 2,
+    "use_draw2": 3, "use_peach": 4, "use_steal": 5, "use_dismantle": 6,
+    "use_savage_assault": 7, "use_archery_attack": 8, "use_kill": 9,
+    "use_duel": 10, "use_indulgence": 11, "use_supply_shortage": 12,
+    "equip": 13, "use_god_salvation": 14, "use_amazing_grace": 15,
+    "use_lightning": 16, "choose_grace": 17, "discard": 18,
+    "end_play": 19, "pass": 20,
+}
+
+
+def _order_actions(actions: list[Any]) -> list[Any]:
+    if len(actions) <= 2 or not isinstance(actions[0], dict):
+        return actions
+    return sorted(actions, key=lambda a: MOVE_ORDER.get(a.get("type"), 18))
+
+
 class BeliefSearchAgent:
     def __init__(self, depth: int = 2, samples: int = 8, seed: int = 1,
                  evaluator: str = "material"):
@@ -215,13 +242,17 @@ class BeliefSearchAgent:
             return evaluate_state(sim, team, self.evaluator)
         maximizing = sim.players[sim.current]["team"] == team
         value = -math.inf if maximizing else math.inf
-        actions = sim.legal_actions()
+        actions = _order_actions(sim.legal_actions())
         if not actions:
             raise RuntimeError("Nonterminal search state has no legal action")
+        is_game = isinstance(sim, Game)
         # Full width. Alpha-beta only skips branches unable to affect this value.
         for action in actions:
-            child = sim.clone()
-            child.step(action)
+            child = sim.clone(include_log=False) if is_game else sim.clone()
+            if is_game:
+                child.step(action, return_obs=False)
+            else:
+                child.step(action)
             child.log.clear()
             stats.edges += 1
             score = self._minimax(child, remaining - 1, team, alpha, beta, stats)
@@ -263,8 +294,8 @@ class BeliefSearchAgent:
             world = complete_observation(obs, hands, world_seed + index * 1000003)
             stats.worlds += 1
             for i, action in enumerate(actions):
-                child = world.clone()
-                child.step(action)
+                child = world.clone(include_log=False)
+                child.step(action, return_obs=False)
                 child.log.clear()
                 stats.edges += 1
                 # A full window per root action gives exact per-world values even

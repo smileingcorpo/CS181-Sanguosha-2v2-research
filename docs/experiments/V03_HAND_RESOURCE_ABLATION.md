@@ -6,9 +6,11 @@
 2. **实体手牌重建。** 旧采样把历史已知牌放在匿名牌前面。修复后用可见日志中的获得、摸牌、失牌事件重建时间位置，保留已知牌的先后，对未知幸存牌的位置做随机近似，不读取真实手牌顺序。验证了同一旧武器与新武器都被抽中时，模拟和真实局面均先装备旧牌；也验证了已知牌后再摸牌、两次公开获得之间夹匿名牌的情况。另跑 24 局、2,443 个决策，抽查 199 个重建世界中 267 个有已知牌的手牌，牌量和可确定的已知牌顺序均通过。该近似不尝试还原整条隐藏出牌或获得轨迹。
 3. **学习评测换边校验。** 同一牌局种子的重复阵营现在直接报错；续跑检查外层对阵、每行种子、两个阵营和胜负计分。单边临时结果不生成完整配对区间。只读复核本机两批历史学习实验，共 4,238 个可读配对通过阵营、种子和计分检查；未改写旧数据。
 4. **无牌时的判定。** 延迟锦囊即时生效概率改为 `1 − P(无牌可判) − P(判定通过花色)`，覆盖实体牌原版与两个调参版本。在牌堆弃牌堆都空时，乐和兵粮即时跳阶段收益均为 0，仍扣用牌成本。这不是说未来无法再次判定。
-5. **手牌资源项保留两种定义。** 旧 `material`、`tactical`、`tactical_judgment` 的默认行为不变；分别新增 `material_count`、`tactical_count`、`tactical_judgment_count`。体力、装备、战术加分、判定区、终局和分数缩放均不改变。每种牌的权重也相同，唯一变量是出现一次还是按张数乘权重。三版规则均做了 1 张杀与 3 张杀的守恒回归。
+5. **Hand-resource scoring keeps both definitions.** These 800 games ran on the local pre-merge branch: `material` and `tactical_judgment` were distinct-kind scoring; `*_count` scored every copy. After merging the remote update, canonical `material`, `tactical`, `material_judgment`, and `tactical_judgment` score by count; `*_type` aliases preserve the legacy one-per-kind version. All other terms remain identical. The table below is from the saved per-game records and source snapshot, not a rerun after merge. Regression tests cover one versus three Kills under all three rulesets.
 
 手牌项可写成：牌型版 $H_{type}=\sum_c w_c\,\mathbf{1}[n_c>0]$；张数版 $H_{count}=\sum_c w_c\,n_c$。例如三张【杀】在这两种手牌项里分别是 $0.6$ 和 $1.8$，不是整个局面的最终分数。
+
+This run used these evaluator names: `material`/`tactical_judgment` mean the then-current distinct-kind variants; `material_count`/`tactical_judgment_count` mean count variants. With merged source, rerun as `material_type` vs `material` and `tactical_judgment_type` vs `tactical_judgment`. The summary retains original names and is not relabeled as a merged-code run.
 
 ## 比赛设计
 

@@ -38,7 +38,7 @@ class Node:
 
 
 def select_edge(node, actions, maximizing, rng, exploration=math.sqrt(2.),
-                priors=None, prior_strength=0.):
+                priors=None, prior_strength=0., prior_ordered_expansion=False):
     """Availability increments only when an action is legal in this sampled world."""
     legal = []
     for action in actions:
@@ -50,6 +50,8 @@ def select_edge(node, actions, maximizing, rng, exploration=math.sqrt(2.),
         legal.append(edge)
     unvisited = [edge for edge in legal if edge.visits == 0]
     if unvisited:
+        if prior_ordered_expansion and priors:
+            return max(unvisited, key=lambda e: priors.get(action_key(e.action), 0.)), True
         return rng.choice(unvisited), True
     def score(edge):
         mean = edge.value_sum / edge.visits

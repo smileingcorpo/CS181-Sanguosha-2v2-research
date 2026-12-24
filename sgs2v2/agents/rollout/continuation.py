@@ -8,6 +8,7 @@ The original random-continuation agents are deliberately left unchanged.
 from __future__ import annotations
 
 from sgs2v2.agents.probability.agent import HeuristicAgent
+from sgs2v2.physical import PhysicalGame
 
 
 class RuleContinuationMixin:
@@ -28,22 +29,32 @@ class RuleContinuationMixin:
 
     def random_tail(self, game, depth, rng):
         """Historical hook name retained; this tail uses fixed rules, not RNG."""
-        while (not game.terminal and depth < self.horizon
-               and self.last_stats.engine_steps < self.budget):
-            actions = game.legal_actions()
-            if len(actions) == 1:
-                action = actions[0]
-                self.last_continuation_counts["forced"] += 1
-            else:
-                observation = game.observe(game.current)
-                action = self.continuation_policy.choose_action(observation)
-                self.last_continuation_counts["rule_choices"] += 1
-            if action not in actions:
-                raise RuntimeError("Continuation policy selected an illegal action")
-            self.step(game, action)
-            self.last_continuation_counts["steps"] += 1
-            game.log.clear()
-            depth += 1
+        prev_record = getattr(game, "record_log", True)
+        if hasattr(game, "record_log"):
+            game.record_log = False
+        try:
+            while (not game.terminal and depth < self.horizon
+                   and self.last_stats.engine_steps < self.budget):
+                actions = game.legal_actions()
+                if len(actions) == 1:
+                    action = actions[0]
+                    self.last_continuation_counts["forced"] += 1
+                else:
+                    if isinstance(game, PhysicalGame):
+                        observation = game.observe(game.current, include_details=False, legal_actions=actions)
+                    else:
+                        observation = game.observe(game.current, legal_actions=actions)
+                    action = self.continuation_policy.choose_action(observation)
+                    self.last_continuation_counts["rule_choices"] += 1
+                if action not in actions:
+                    raise RuntimeError("Continuation policy selected an illegal action")
+                self.step(game, action)
+                self.last_continuation_counts["steps"] += 1
+                game.log.clear()
+                depth += 1
+        finally:
+            if hasattr(game, "record_log"):
+                game.record_log = prev_record
         return depth
 
     def diagnostics(self):

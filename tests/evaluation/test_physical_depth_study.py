@@ -45,7 +45,7 @@ class PhysicalDepthStudyTests(unittest.TestCase):
         self.assertEqual(depth_differences([], plan), [])
 
     def test_hand_resource_difference_matches_seed_and_team_at_equal_depth(self):
-        plan = design([2, 3], ['material', 'material_count'], ['fixed'])
+        plan = design([2, 3], ['material_type', 'material'], ['fixed'])
         def pair(group, seed, first, second):
             return dict(group=group['id'], seed=seed,
                         rows=[dict(team_a=1, result=second), dict(team_a=0, result=first)])

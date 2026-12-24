@@ -1,0 +1,101 @@
+{
+  "ruleset": "v0.3",
+  "matchups": {
+    "enhanced_b4096_h16_vs_fixed": {
+      "pairs": 30,
+      "games": 60,
+      "wins": 37,
+      "draws": 0,
+      "losses": 23,
+      "win_rate": 0.6167,
+      "score_rate": 0.6167,
+      "win_rate_ci95": [
+        0.5,
+        0.7167
+      ],
+      "score_rate_ci95": [
+        0.5,
+        0.7167
+      ],
+      "cand_ms_per_nonforced": 628.76,
+      "cand_sims_per_nonforced": 296.17,
+      "opp_ms_per_nonforced": 0.01,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 1733.48,
+      "cand_decisions": 2795,
+      "wall_seconds": 324.31
+    },
+    "enhanced_b4096_h24_vs_fixed": {
+      "pairs": 30,
+      "games": 60,
+      "wins": 35,
+      "draws": 0,
+      "losses": 25,
+      "win_rate": 0.5833,
+      "score_rate": 0.5833,
+      "win_rate_ci95": [
+        0.4833,
+        0.6833
+      ],
+      "score_rate_ci95": [
+        0.4833,
+        0.6833
+      ],
+      "cand_ms_per_nonforced": 602.91,
+      "cand_sims_per_nonforced": 219.71,
+      "opp_ms_per_nonforced": 0.01,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 1533.81,
+      "cand_decisions": 2599,
+      "wall_seconds": 309.58
+    },
+    "enhanced_b4096_h24_vs_struct111": {
+      "pairs": 30,
+      "games": 60,
+      "wins": 33,
+      "draws": 0,
+      "losses": 27,
+      "win_rate": 0.55,
+      "score_rate": 0.55,
+      "win_rate_ci95": [
+        0.45,
+        0.65
+      ],
+      "score_rate_ci95": [
+        0.45,
+        0.65
+      ],
+      "cand_ms_per_nonforced": 598.73,
+      "cand_sims_per_nonforced": 218.48,
+      "opp_ms_per_nonforced": 6.31,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 1537.55,
+      "cand_decisions": 2630,
+      "wall_seconds": 281.43
+    },
+    "enhanced_b4096_h24_vs_prior_rule_b4096": {
+      "pairs": 20,
+      "games": 40,
+      "wins": 29,
+      "draws": 0,
+      "losses": 11,
+      "win_rate": 0.725,
+      "score_rate": 0.725,
+      "win_rate_ci95": [
+        0.625,
+        0.825
+      ],
+      "score_rate_ci95": [
+        0.625,
+        0.825
+      ],
+      "cand_ms_per_nonforced": 550.83,
+      "cand_sims_per_nonforced": 224.93,
+      "opp_ms_per_nonforced": 672.43,
+      "opp_sims_per_nonforced": 135.28,
+      "cand_total_seconds": 983.23,
+      "cand_decisions": 1840,
+      "wall_seconds": 378.52
+    }
+  }
+}

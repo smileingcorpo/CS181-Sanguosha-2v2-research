@@ -121,18 +121,19 @@ class ImplementationRegressions(unittest.TestCase):
         for version in RULESETS:
             game = position(version, ['kill'])
             initial = game.card_conservation()
-            evaluators = ('material', 'tactical', 'tactical_judgment')
-            before = {e:evaluate_state(game, 0, e) for e in evaluators}
+            evaluators = ('material', 'tactical', 'tactical_judgment', 'material_judgment')
+            before_type = {e:evaluate_state(game, 0, e+'_type') for e in evaluators}
+            before_count = {e:evaluate_state(game, 0, e) for e in evaluators}
             for e in evaluators:
-                self.assertEqual(before[e], evaluate_state(game, 0, e+'_count'))
+                self.assertEqual(before_count[e], evaluate_state(game, 0, e+'_count'))
             for _ in range(2):
                 idx = next(i for i, c in enumerate(game.deck) if card_kind(c) == 'kill')
                 game.players[0]['hand'].append(game.deck.pop(idx))
             self.assertEqual(game.card_conservation(), initial)
             for e in evaluators:
-                self.assertEqual(before[e], evaluate_state(game, 0, e))
-                expected = .95 * math.tanh(math.atanh(before[e]/.95) + 2*HAND_WEIGHTS['kill']/8)
-                self.assertAlmostEqual(evaluate_state(game, 0, e+'_count'), expected)
+                self.assertEqual(before_type[e], evaluate_state(game, 0, e+'_type'))
+                expected = .95 * math.tanh(math.atanh(before_count[e]/.95) + 2*HAND_WEIGHTS['kill']/8)
+                self.assertAlmostEqual(evaluate_state(game, 0, e), expected)
 
     def test_public_steal_is_tracked_until_played(self):
         for version in RULESETS:

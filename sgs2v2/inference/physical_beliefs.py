@@ -13,6 +13,7 @@ import random
 from typing import Any
 
 from .belief_sampling import sample_hidden_hands
+from .behavioral_beliefs import deductive_slot_caps, sample_hidden_hands_deductive
 from .private_card_knowledge import known_cards_by_seat
 from sgs2v2.agents.probability.agent import visible_unseen_counts
 from sgs2v2.physical import sample_physical_world
@@ -32,7 +33,7 @@ class PhysicalBeliefSummary:
 
 
 def sample_physical_beliefs(obs: dict[str, Any], samples: int = 128,
-                            seed: int = 1) -> PhysicalBeliefSummary:
+                            seed: int = 1, deductive: bool = False) -> PhysicalBeliefSummary:
     """Estimate marginal and joint hidden-card/judgment events from legal info.
 
     Physical identities are assigned without replacement, so card types, suits,
@@ -49,8 +50,14 @@ current posterior deck; future draws after intervening turns are not forecast.
     hand_sizes = {p['seat']: p['hand_count'] for p in obs['players']
                   if p['alive'] and p['seat'] != obs['viewer']}
     known = known_cards_by_seat(obs.get('log', []), obs['viewer'])
-    sampled_hands = sample_hidden_hands(unseen, hand_sizes, known,
-                                        samples=samples, seed=seed)
+    if deductive:
+        caps = deductive_slot_caps(obs.get('log', []), obs['viewer'], tuple(obs.get('card_counts', ())))
+        sampled_hands = sample_hidden_hands_deductive(
+            unseen, hand_sizes, known, caps, samples=samples, seed=seed
+        )
+    else:
+        sampled_hands = sample_hidden_hands(unseen, hand_sizes, known,
+                                            samples=samples, seed=seed)
     hand_samples = tuple(
         {seat: dict(Counter(cards)) for seat, cards in hands.items()}
         for hands in sampled_hands

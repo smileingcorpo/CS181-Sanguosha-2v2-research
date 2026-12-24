@@ -11,7 +11,7 @@ import shutil
 from dataclasses import asdict
 import time
 from experiments.evaluation import expanded_baselines as base
-from sgs2v2.agents.search.agent import COUNT_EVALUATORS, DEFAULT_EVALUATORS, EVALUATORS
+from sgs2v2.agents.search.agent import COUNT_EVALUATORS, DEFAULT_EVALUATORS, EVALUATORS, TYPE_EVALUATORS
 
 
 def design(depths, evaluators, opponents):
@@ -113,7 +113,11 @@ def hand_resource_differences(records, plan):
     by_setting = {(g['evaluator'], g['depth'], g['b']): g['id'] for g in plan}
     results = []
     for (count_evaluator, depth, opponent), count_group in by_setting.items():
-        type_evaluator = COUNT_EVALUATORS.get(count_evaluator)
+        if count_evaluator == 'hp_only' or count_evaluator in TYPE_EVALUATORS:
+            continue
+        canonical = COUNT_EVALUATORS.get(count_evaluator, count_evaluator)
+        type_evaluator = next((alias for alias, base_name in TYPE_EVALUATORS.items()
+                               if base_name == canonical), None)
         type_group = by_setting.get((type_evaluator, depth, opponent))
         if type_group is None:
             continue

@@ -1,0 +1,242 @@
+{
+  "ruleset": "v0.3",
+  "elapsed_seconds": 1229.66,
+  "belief_audit": {
+    "games": 100,
+    "seed_start": 119000000,
+    "active_caps_checked": 14378,
+    "contradictions": 0,
+    "cards": {
+      "dodge": {
+        "n": 23495,
+        "brier_history_plus_state": 0.20442,
+        "brier_deductive": 0.19256,
+        "brier_delta": -0.01185,
+        "logloss_history_plus_state": 0.57739,
+        "logloss_deductive": 0.53754,
+        "logloss_delta": -0.03984
+      },
+      "kill": {
+        "n": 23495,
+        "brier_history_plus_state": 0.22034,
+        "brier_deductive": 0.20496,
+        "brier_delta": -0.01537,
+        "logloss_history_plus_state": 0.61478,
+        "logloss_deductive": 0.57326,
+        "logloss_delta": -0.04151
+      },
+      "peach": {
+        "n": 23495,
+        "brier_history_plus_state": 0.16253,
+        "brier_deductive": 0.16101,
+        "brier_delta": -0.00152,
+        "logloss_history_plus_state": 0.47522,
+        "logloss_deductive": 0.46922,
+        "logloss_delta": -0.006
+      },
+      "draw2": {
+        "n": 23495,
+        "brier_history_plus_state": 0.02994,
+        "brier_deductive": 0.02916,
+        "brier_delta": -0.00079,
+        "logloss_history_plus_state": 0.13835,
+        "logloss_deductive": 0.13391,
+        "logloss_delta": -0.00444
+      }
+    }
+  },
+  "matchups": {
+    "struct_deductive_vs_fixed": {
+      "pairs": 60,
+      "games": 120,
+      "wins": 70,
+      "draws": 0,
+      "losses": 50,
+      "win_rate": 0.5833,
+      "score_rate": 0.5833,
+      "win_rate_ci95": [
+        0.5167,
+        0.65
+      ],
+      "score_rate_ci95": [
+        0.5167,
+        0.65
+      ],
+      "cand_ms_per_nonforced": 7.58,
+      "cand_sims_per_nonforced": 0.0,
+      "opp_ms_per_nonforced": 0.02,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 40.44,
+      "cand_decisions": 5431,
+      "wall_seconds": 8.19
+    },
+    "struct_deductive_vs_struct_base": {
+      "pairs": 60,
+      "games": 120,
+      "wins": 59,
+      "draws": 0,
+      "losses": 61,
+      "win_rate": 0.4917,
+      "score_rate": 0.4917,
+      "win_rate_ci95": [
+        0.4333,
+        0.55
+      ],
+      "score_rate_ci95": [
+        0.4333,
+        0.55
+      ],
+      "cand_ms_per_nonforced": 8.06,
+      "cand_sims_per_nonforced": 0.0,
+      "opp_ms_per_nonforced": 7.51,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 44.5,
+      "cand_decisions": 5617,
+      "wall_seconds": 15.62
+    },
+    "search_d4_mj_vs_fixed": {
+      "pairs": 30,
+      "games": 60,
+      "wins": 28,
+      "draws": 0,
+      "losses": 32,
+      "win_rate": 0.4667,
+      "score_rate": 0.4667,
+      "win_rate_ci95": [
+        0.3167,
+        0.6167
+      ],
+      "score_rate_ci95": [
+        0.3167,
+        0.6167
+      ],
+      "cand_ms_per_nonforced": 113.52,
+      "cand_sims_per_nonforced": 0.0,
+      "opp_ms_per_nonforced": 0.02,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 311.4,
+      "cand_decisions": 2807,
+      "wall_seconds": 60.05
+    },
+    "prior_rule_b4096_vs_fixed": {
+      "pairs": 20,
+      "games": 40,
+      "wins": 14,
+      "draws": 0,
+      "losses": 26,
+      "win_rate": 0.35,
+      "score_rate": 0.35,
+      "win_rate_ci95": [
+        0.225,
+        0.475
+      ],
+      "score_rate_ci95": [
+        0.225,
+        0.475
+      ],
+      "cand_ms_per_nonforced": 665.99,
+      "cand_sims_per_nonforced": 128.07,
+      "opp_ms_per_nonforced": 0.01,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 1148.17,
+      "cand_decisions": 1765,
+      "wall_seconds": 230.62
+    },
+    "enhanced_mcts_b4096_vs_fixed": {
+      "pairs": 20,
+      "games": 40,
+      "wins": 21,
+      "draws": 0,
+      "losses": 19,
+      "win_rate": 0.525,
+      "score_rate": 0.525,
+      "win_rate_ci95": [
+        0.35,
+        0.7
+      ],
+      "score_rate_ci95": [
+        0.35,
+        0.7
+      ],
+      "cand_ms_per_nonforced": 511.3,
+      "cand_sims_per_nonforced": 146.36,
+      "opp_ms_per_nonforced": 0.01,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 891.19,
+      "cand_decisions": 1791,
+      "wall_seconds": 161.0
+    },
+    "enhanced_mcts_b4096_vs_struct111": {
+      "pairs": 20,
+      "games": 40,
+      "wins": 17,
+      "draws": 0,
+      "losses": 23,
+      "win_rate": 0.425,
+      "score_rate": 0.425,
+      "win_rate_ci95": [
+        0.3,
+        0.55
+      ],
+      "score_rate_ci95": [
+        0.3,
+        0.55
+      ],
+      "cand_ms_per_nonforced": 702.37,
+      "cand_sims_per_nonforced": 124.73,
+      "opp_ms_per_nonforced": 9.01,
+      "opp_sims_per_nonforced": 0.0,
+      "cand_total_seconds": 1265.66,
+      "cand_decisions": 1840,
+      "wall_seconds": 244.37
+    },
+    "enhanced_mcts_b4096_vs_prior_rule_b4096": {
+      "pairs": 20,
+      "games": 40,
+      "wins": 20,
+      "draws": 0,
+      "losses": 20,
+      "win_rate": 0.5,
+      "score_rate": 0.5,
+      "win_rate_ci95": [
+        0.375,
+        0.65
+      ],
+      "score_rate_ci95": [
+        0.375,
+        0.65
+      ],
+      "cand_ms_per_nonforced": 511.59,
+      "cand_sims_per_nonforced": 126.65,
+      "opp_ms_per_nonforced": 748.43,
+      "opp_sims_per_nonforced": 134.15,
+      "cand_total_seconds": 838.49,
+      "cand_decisions": 1699,
+      "wall_seconds": 394.52
+    },
+    "timed_enhanced_0.15s_vs_timed_rule_0.15s": {
+      "pairs": 20,
+      "games": 40,
+      "wins": 26,
+      "draws": 0,
+      "losses": 14,
+      "win_rate": 0.65,
+      "score_rate": 0.65,
+      "win_rate_ci95": [
+        0.5,
+        0.8
+      ],
+      "score_rate_ci95": [
+        0.5,
+        0.8
+      ],
+      "cand_ms_per_nonforced": 152.77,
+      "cand_sims_per_nonforced": 41.41,
+      "opp_ms_per_nonforced": 154.64,
+      "opp_sims_per_nonforced": 29.36,
+      "cand_total_seconds": 286.13,
+      "cand_decisions": 1939,
+      "wall_seconds": 103.13
+    }
+  }
+}

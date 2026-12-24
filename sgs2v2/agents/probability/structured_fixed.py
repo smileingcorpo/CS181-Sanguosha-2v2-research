@@ -28,8 +28,9 @@ class StructuralParams:
 
 
 class StructuredProbabilityFixedAgent(TacticalTunedFixedAgent):
-    def __init__(self, structural=None, samples=32, seed=1):
+    def __init__(self, structural=None, samples=32, seed=1, deductive=False):
         self.structural=structural or StructuralParams()
+        self.deductive=bool(deductive)
         super().__init__(DelayedScoreParams(2.45,2.4,1.25,True),
                          TacticalScoreParams(kill_damage=2.5,aoe_cost=.8),samples,seed,
                          ordered_aoe=self.structural.ordered_aoe)
@@ -101,7 +102,7 @@ class StructuredProbabilityFixedAgent(TacticalTunedFixedAgent):
         # action, tactics previously excluded by its public-HP filters are still considered.
         tactical_first=min(PRIORITY.index(k) for k in TACTICAL)
         if PRIORITY.index(fixed['type'])<tactical_first:return fixed
-        self.last_beliefs=sample_physical_beliefs(obs,self.samples,self.seed+self.decisions*104729)
+        self.last_beliefs=sample_physical_beliefs(obs,self.samples,self.seed+self.decisions*104729,deductive=self.deductive)
         self.decisions+=1
         self.last_card_beliefs=observe_beliefs(obs,mode='history_plus_state')
         self.last_trace=dict(mode='structural',fixed=fixed,chosen=fixed,evaluated=[],rejected_types=[],changed=False)

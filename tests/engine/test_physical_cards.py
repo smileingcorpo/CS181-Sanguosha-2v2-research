@@ -309,6 +309,28 @@ class PhysicalCardsTests(unittest.TestCase):
         self.assertEqual(len({card.card_id for card in game.discard_pile}), len(game.discard_pile))
         self.assert_conserved(game)
 
+    def test_duel_and_savage_assault_prompt_physical_kill_response(self):
+        game = setup_game({0: ['duel'], 1: ['kill']})
+        game.step({'type': 'use_duel', 'target': 1})
+        self.assertEqual(game.phase, 'respond_kill')
+        self.assertEqual(game.current, 1)
+        self.assertIn({'type': 'play_response_kill'}, game.legal_actions())
+        game.step({'type': 'play_response_kill'})
+        # Seat 0 has no Kill to reply, so seat 0 takes 1 damage.
+        self.assertEqual(game.players[0]['hp'], 3)
+        self.assertEqual(game.players[1]['hp'], 4)
+        self.assert_conserved(game)
+
+        game2 = setup_game({0: ['savage_assault'], 1: ['kill'], 2: [], 3: []})
+        game2.step({'type': 'use_savage_assault'})
+        self.assertEqual(game2.phase, 'respond_kill')
+        self.assertEqual(game2.current, 1)
+        game2.step({'type': 'play_response_kill'})
+        self.assertEqual(game2.players[1]['hp'], 4)
+        self.assertEqual(game2.players[2]['hp'], 3)
+        self.assertEqual(game2.players[3]['hp'], 3)
+        self.assert_conserved(game2)
+
 
 if __name__ == '__main__':
     unittest.main()
