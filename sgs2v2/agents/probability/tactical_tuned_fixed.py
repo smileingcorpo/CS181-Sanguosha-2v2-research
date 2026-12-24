@@ -56,32 +56,16 @@ class TacticalTunableScorer(TunableDelayedScorer):
         if kind in ("use_indulgence", "use_supply_shortage"):
             suit = "heart" if kind == "use_indulgence" else "club"
             hp = obs["players"][action["target"]]["hp"]
-            score += (1.-physical.judgment_top.get(suit, 0.)) * (4-hp) * (t.delayed_low_hp-.12)
+            score += self._judgment_failure_probability(physical, suit) * (4-hp) * (t.delayed_low_hp-.12)
         elif kind == "use_duel":
             hp = obs["players"][obs["viewer"]]["hp"]
             p_win = physical.duel_source_win.get(action["target"], 0.)
             source_damage = t.kill_damage + t.low_hp_bonus*(4-hp)/4
             score -= (t.duel_self_risk-1.) * (1.-p_win) * source_damage
-        elif kind == "use_kill" and t.response_propensity != .92:
-            target = obs["players"][action["target"]]
-            beliefs = card_beliefs.get(target["seat"], {})
-            damage = t.kill_damage + t.low_hp_bonus*(4-target["hp"])/4
-            finish = 0.
-            if target["hp"] <= 1:
-                own_peach = beliefs.get("peach", 0.)
-                rescue = own_peach
-                ally = next((p for p in obs["players"] if p["alive"] and
-                             p["team"] == target["team"] and p["seat"] != target["seat"]), None)
-                if ally is not None:
-                    joint = physical.team_rescue.get(target["seat"], own_peach)
-                    ally_peach = (1. if own_peach >= 1. else
-                                  max(0., min(1., (joint-own_peach)/max(1e-12, 1.-own_peach))))
-                    rescue = 1.-(1.-own_peach)*(1.-ally_peach)
-                finish = t.kill_finish_bonus*(1.-rescue)
-            # Exact delta to the original kill formula: no other term changes.
-            score += (t.response_propensity-.92) * beliefs.get("dodge", 0.) * (
-                t.forced_dodge_value-damage-finish)
         return score
+
+    def _kill_response_propensity(self) -> float:
+        return self.tactical_params.response_propensity
 
     def _aoe_response_propensity(self) -> float:
         return self.tactical_params.response_propensity

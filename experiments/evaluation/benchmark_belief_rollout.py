@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
+from collections import Counter
 from dataclasses import asdict
 import hashlib
 import json
@@ -53,14 +53,33 @@ def play_game(seed: int, candidate_team: int, opponent: str, samples: int) -> di
             "elapsed_seconds": time.perf_counter() - started}
 
 
+def team_rows_by_seed(rows: list[dict]) -> dict[int, dict[int, dict]]:
+    """Reject duplicate (seed, team) results; allow single rows while running."""
+    by_seed: dict[int, dict[int, dict]] = {}
+    for row in rows:
+        team = row.get('candidate_team')
+        seed = row.get('seed')
+        if type(seed) is not int or type(team) is not int or team not in (0, 1):
+            raise ValueError('Invalid game seed or candidate team')
+        block = by_seed.setdefault(seed, {})
+        if team in block:
+            raise ValueError(f'Duplicate candidate team {team} for seed {seed}')
+        block[team] = row
+    return by_seed
+
+
+def validate_swapped_rows(rows: list[dict], seed: int) -> None:
+    blocks = team_rows_by_seed(rows)
+    if set(blocks) != {seed} or set(blocks[seed]) != {0, 1}:
+        raise ValueError(f'Expected one result per candidate team for seed {seed}')
+
+
 def summarize(rows: list[dict], seed: int) -> dict:
     counts = Counter(row["result"] for row in rows)
     n = len(rows)
-    by_seed = defaultdict(list)
-    for row in rows:
-        by_seed[row["seed"]].append(row)
+    by_seed = team_rows_by_seed(rows)
     # Resample complete seed pairs; the two team assignments are not independent.
-    blocks = [pair for pair in by_seed.values() if len(pair) == 2]
+    blocks = [list(pair.values()) for pair in by_seed.values() if set(pair) == {0, 1}]
     intervals = None
     if len(blocks) >= 2 and len(blocks) * 2 == n:
         rng = random.Random(seed ^ 0xB007)

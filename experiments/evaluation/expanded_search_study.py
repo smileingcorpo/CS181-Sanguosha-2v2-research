@@ -11,7 +11,7 @@ import shutil
 from dataclasses import asdict
 import time
 from experiments.evaluation import expanded_baselines as base
-from sgs2v2.agents.search.agent import DEFAULT_EVALUATORS, EVALUATORS
+from sgs2v2.agents.search.agent import COUNT_EVALUATORS, DEFAULT_EVALUATORS, EVALUATORS
 
 
 def design(depths, evaluators, opponents):
@@ -104,6 +104,34 @@ def depth_differences(records, plan):
     return output
 
 
+def hand_resource_differences(records, plan):
+    """Compare legacy type vs count at the same depth and opponent by seed pair."""
+    games = {}
+    for record in records:
+        games.setdefault(record['group'], {})[record['seed']] = {
+            row['team_a']: row['result'] for row in record['rows']}
+    by_setting = {(g['evaluator'], g['depth'], g['b']): g['id'] for g in plan}
+    results = []
+    for (count_evaluator, depth, opponent), count_group in by_setting.items():
+        type_evaluator = COUNT_EVALUATORS.get(count_evaluator)
+        type_group = by_setting.get((type_evaluator, depth, opponent))
+        if type_group is None:
+            continue
+        ref, candidate = games.get(type_group, {}), games.get(count_group, {})
+        seeds = sorted(set(ref) & set(candidate))
+        if not seeds:
+            continue
+        deltas = [sum(int(candidate[s][team] == 'win') - int(ref[s][team] == 'win')
+                      for team in (0, 1)) / 2 for s in seeds]
+        results.append(dict(type_evaluator=type_evaluator, count_evaluator=count_evaluator,
+            depth=depth, opponent=opponent, seed_pairs=len(seeds),
+            mean_win_rate_difference=sum(deltas)/len(deltas),
+            paired_bootstrap95=base.bootstrap(deltas),
+            games_gained_wins=sum(ref[s][t] != 'win' and candidate[s][t] == 'win' for s in seeds for t in (0, 1)),
+            games_lost_wins=sum(ref[s][t] == 'win' and candidate[s][t] != 'win' for s in seeds for t in (0, 1))))
+    return results
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out',type=Path,required=True);p.add_argument('--pairs',type=int,default=100)
@@ -149,6 +177,7 @@ def main():
         nonlocal last_summary
         base.atomic_json(a.out/'summary.json',base.summarize(records,config,complete,plan))
         base.atomic_json(a.out/'depth_differences.json',depth_differences(records,plan))
+        base.atomic_json(a.out/'hand_resource_differences.json',hand_resource_differences(records,plan))
         if records:
             render(a.out,plan,records)
         last_summary=time.perf_counter()

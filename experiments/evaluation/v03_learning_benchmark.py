@@ -13,7 +13,7 @@ from sgs2v2.agents.probability.belief_fixed import BeliefGuidedFixedRuleAgent
 from sgs2v2.agents.mappo.agent import MAPPOAgent
 from sgs2v2.agents.paper_vdma.agent import PaperVDMAAgent
 from sgs2v2.agents.paper_vdma.networks import RecurrentActor
-from experiments.evaluation.benchmark_belief_rollout import summarize
+from experiments.evaluation.benchmark_belief_rollout import summarize, validate_swapped_rows
 POLICIES=('fixed','belief_fixed','mappo','vdma')
 PAIRS=tuple({'id':a+'_vs_'+b,'a':a,'b':b} for a,b in combinations(POLICIES,2))
 def sha(path):
@@ -81,6 +81,19 @@ def play_game(policy_a,policy_b,seed,team_a,models):
 def play_pair(group,seed,models):
     return {'group':group['id'],'policy_a':group['a'],'policy_b':group['b'],'seed':seed,
             'rows':[play_game(group['a'],group['b'],seed,team,models) for team in (0,1)]}
+def validate_completed_pair(record, group, seed):
+    identity = {'group': group['id'], 'policy_a': group['a'], 'policy_b': group['b'], 'seed': seed}
+    if any(record.get(key) != value for key, value in identity.items()):
+        raise ValueError('Corrupt or mismatched completed pair')
+    rows = record.get('rows', [])
+    validate_swapped_rows(rows, seed)
+    result_score = {'win': 1., 'draw': .5, 'loss': 0.}
+    for row in rows:
+        result = row.get('result')
+        if result not in result_score or row.get('score') != result_score[result]:
+            raise ValueError('Invalid result or score in completed pair')
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',type=Path,required=True)
@@ -114,12 +127,11 @@ def main():
             for offset in range(args.pairs):
                 seed=args.seed+offset
                 path=out/'pairs'/group['id']/(str(seed)+'.json')
-                if path.exists():record=json.loads(path.read_text(encoding='utf-8'))
-                else:
-                    record=play_pair(group,seed,models)
-                    atomic_json(path,record)
-                if record.get('group')!=group['id'] or record.get('seed')!=seed or len(record.get('rows',[]))!=2:
-                    raise ValueError('Corrupt or mismatched completed pair')
+                existing = path.exists()
+                if existing:record=json.loads(path.read_text(encoding='utf-8'))
+                else:record=play_pair(group,seed,models)
+                validate_completed_pair(record,group,seed)
+                if not existing:atomic_json(path,record)
                 group_records.append(record);records.append(record)
                 if len(records)%5==0:
                     atomic_json(out/'status.json',{'status':'running','completed_seed_pairs':len(records),

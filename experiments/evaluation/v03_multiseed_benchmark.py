@@ -5,7 +5,10 @@ import json
 import numpy as np
 import torch
 from pathlib import Path
-from experiments.evaluation.v03_learning_benchmark import load_models, play_pair, sha, source_hashes
+from experiments.evaluation.v03_learning_benchmark import (
+    load_models, play_pair, sha, source_hashes, validate_completed_pair,
+)
+from experiments.evaluation.benchmark_belief_rollout import validate_swapped_rows
 
 GROUPS = ({"id": "mappo_vs_fixed", "a": "mappo", "b": "fixed"},
           {"id": "vdma_vs_fixed", "a": "vdma", "b": "fixed"},
@@ -31,14 +34,16 @@ def summarize_clustered(by_training_seed, bootstrap_seed=918273, reps=20000):
     lengths = {len(by_training_seed[s]) for s in ordered}
     if len(lengths) != 1 or not next(iter(lengths)):
         raise ValueError("Training seeds need equal nonempty game-pair sets")
-    identities = [[pair.get('seed', i) for i, pair in enumerate(by_training_seed[s])]
-                  for s in ordered]
+    identities = [[pair['seed'] for pair in by_training_seed[s]] for s in ordered]
+    if len(set(identities[0])) != len(identities[0]):
+        raise ValueError("Duplicate evaluation game seed")
     if any(ids != identities[0] for ids in identities):
         raise ValueError("Training runs must share ordered evaluation game seeds")
+    for s in ordered:
+        for pair in by_training_seed[s]:
+            validate_swapped_rows(pair['rows'], pair['seed'])
     matrix = np.array([[sum(r['result'] == 'win' for r in pair['rows']) / 2.
                         for pair in by_training_seed[s]] for s in ordered])
-    if any(len(pair['rows']) != 2 for s in ordered for pair in by_training_seed[s]):
-        raise ValueError("Each game seed must include both seat assignments")
     rates = matrix.mean(axis=1)
     rng = np.random.default_rng(bootstrap_seed)
     boot = []
@@ -103,22 +108,24 @@ def main():
             for offset in range(a.pairs):
                 seed = a.test_seed + offset
                 path = out / f"seed_{train_seed}" / group["id"] / f"{seed}.json"
-                if path.exists():
+                existing = path.exists()
+                if existing:
                     record = json.loads(path.read_text(encoding="utf-8"))
                 else:
                     record = play_pair(group, seed, models)
                     record["training_seed"] = train_seed
+                validate_completed_pair(record, group, seed)
+                if record.get("training_seed") != train_seed:
+                    raise ValueError(f"corrupt/mismatched training seed: {path}")
+                if not existing:
                     atomic_json(path, record)
-                if (record.get("seed") != seed or record.get("group") != group["id"]
-                        or record.get("training_seed") != train_seed or len(record.get("rows", [])) != 2):
-                    raise ValueError(f"corrupt/mismatched game-pair record: {path}")
                 rows.append(record)
             summaries[group["id"]][str(train_seed)] = {
                 "games": 2 * len(rows),
                 "wins": sum(row["result"] == "win" for pair in rows for row in pair["rows"]),
                 "win_rate": sum(row["result"] == "win" for pair in rows for row in pair["rows"])/(2*len(rows)),
-                "candidate_team0_wins": sum(pair["rows"][0]["result"] == "win" for pair in rows),
-                "candidate_team1_wins": sum(pair["rows"][1]["result"] == "win" for pair in rows)}
+                "candidate_team0_wins": sum(r["result"] == "win" for pair in rows for r in pair["rows"] if r["candidate_team"] == 0),
+                "candidate_team1_wins": sum(r["result"] == "win" for pair in rows for r in pair["rows"] if r["candidate_team"] == 1)}
             atomic_json(out / f"seed_{train_seed}" / f"summary_{group['id']}.json",
                         summaries[group["id"]][str(train_seed)])
         atomic_json(out / "status.json", {"status": "running", "training_seeds_completed": idx,

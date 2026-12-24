@@ -132,6 +132,9 @@ class HeuristicAgent:
         # Stable tie-breaking makes evaluation reproducible and avoids hidden-state RNG.
         return max(scored, key=lambda row: (row[0], -row[1]))[2]
 
+    def _kill_response_propensity(self) -> float:
+        return .92
+
     def score_action(self, obs: dict[str, Any], action: dict[str, Any],
                      beliefs: dict[int, dict[str, float]] | None = None) -> float:
         p = self.params
@@ -209,7 +212,7 @@ class HeuristicAgent:
             target_b = beliefs.get(action["target"], {})
             dodge = target_b.get("dodge", 0.0)
             # A response is likely when a Dodge is held; reserve some chance of conserving it.
-            p_dodge_response = dodge * 0.92
+            p_dodge_response = dodge * self._kill_response_propensity()
             damage_value = p.kill_damage + p.low_hp_bonus * (4-target["hp"])/4
             finish = 0.0
             rescue_cost = 0.0
@@ -223,8 +226,8 @@ class HeuristicAgent:
                 # Forcing either side to spend a Peach is useful even if the target survives.
                 rescue_cost = 0.55*p_rescue
             # A blocked attack still trades the attacker's Kill for the target's Dodge.
-            return ((1-p_dodge_response)*(damage_value+finish)
-                    + p_dodge_response*p.forced_dodge_value + rescue_cost - self.card_value("kill", obs))
+            return ((1-p_dodge_response)*(damage_value+finish+rescue_cost)
+                    + p_dodge_response*p.forced_dodge_value - self.card_value("kill", obs))
         if kind in ("use_dismantle", "use_steal"):
             target_seat = action["target"]
             target = obs["players"][target_seat]

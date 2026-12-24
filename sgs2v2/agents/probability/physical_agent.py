@@ -92,20 +92,24 @@ class PhysicalProbabilityAgent(HeuristicAgent):
                   for i, action in enumerate(actions)]
         return max(scored, key=lambda row: (row[0], -row[1]))[2]
 
+    @staticmethod
+    def _judgment_failure_probability(physical: PhysicalBeliefSummary, pass_suit: str) -> float:
+        # A postponed judgment neither passes nor skips the current phase.
+        top = physical.judgment_top
+        return max(0., 1. - top.get('empty', 0.) - top.get(pass_suit, 0.))
+
     def score_physical_action(self, obs: dict[str, Any], action: dict[str, Any],
                               card_beliefs: dict[int, dict[str, float]],
                               physical: PhysicalBeliefSummary) -> float:
         kind = action['type']
         if kind == 'use_indulgence':
             target = obs['players'][action['target']]
-            p_pass = physical.judgment_top.get('heart', 0.0)
-            p_skip = 1.0 - p_pass
+            p_skip = self._judgment_failure_probability(physical, 'heart')
             impact = 2.0 + (4 - target['hp']) * 0.12
             return p_skip * impact - self.card_value('indulgence', obs)
         if kind == 'use_supply_shortage':
             target = obs['players'][action['target']]
-            p_pass = physical.judgment_top.get('club', 0.0)
-            p_skip = 1.0 - p_pass
+            p_skip = self._judgment_failure_probability(physical, 'club')
             impact = 1.65 + (4 - target['hp']) * 0.12
             return p_skip * impact - self.card_value('supply_shortage', obs)
         if kind == 'use_duel':

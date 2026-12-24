@@ -1,15 +1,18 @@
 from itertools import combinations
+import math
 import random
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from sgs2v2.agents.probability.agent import HeuristicAgent
 from sgs2v2.agents.probability.physical_agent import PhysicalProbabilityAgent
+from sgs2v2.agents.probability.tuned_fixed import TunableDelayedScorer
 from sgs2v2.agents.probability.tactical_tuned_fixed import TacticalScoreParams, TacticalTunableScorer
 from sgs2v2.agents.probability.structured_fixed import StructuralParams, StructuredProbabilityFixedAgent
 from sgs2v2.agents.rollout.agent import BeliefRolloutAgent
-from sgs2v2.agents.search.agent import evaluate_state
-from sgs2v2.engine import DISCARD, Game, card_kind
+from sgs2v2.agents.search.agent import HAND_WEIGHTS, complete_observation, evaluate_state
+from sgs2v2.engine import DISCARD, Game, card_kind, card_kind_counts
 from sgs2v2.inference.private_card_knowledge import known_cards_by_seat
 from sgs2v2.inference.physical_beliefs import sample_physical_beliefs
 from sgs2v2.physical import known_physical_cards_by_seat, sample_physical_world
@@ -40,6 +43,97 @@ def steal_weapon(game):
 
 
 class ImplementationRegressions(unittest.TestCase):
+    def test_reconstructed_world_does_not_put_publicly_acquired_weapon_before_old_copy(self):
+        game = setup_game(hands={0: ['weapon', 'steal']})
+        older = game.players[0]['hand'][0]
+        newer = steal_weapon(game)
+        game.current = 2
+        obs = game.observe(2)
+        hand_counts = {0: {'weapon': 2}}
+        # The exact older identity is not known. Find a sample where it matches.
+        for seed in range(100):
+            sample = complete_observation(obs, hand_counts, seed)
+            held = sample.players[0]['hand']
+            self.assertEqual(held[-1], newer)
+            if older in held:
+                sample.current = game.current = 0
+                equip = next(a for a in sample.legal_actions() if a['type'] == 'equip')
+                game.step(equip)
+                sample.step(equip)
+                self.assertEqual(sample.players[0]['equipment']['weapon'], older)
+                self.assertEqual(sample.players[0]['equipment'], game.players[0]['equipment'])
+                break
+        else:
+            self.fail('No matching physical identity sampled')
+
+    def test_reconstructed_order_can_put_later_draw_after_public_acquisition(self):
+        game = setup_game(hands={0: ['steal']})
+        known = steal_weapon(game)
+        weapon = next(c for c in game.deck if c.kind == 'weapon')
+        game.deck.remove(weapon)
+        game.deck.append(weapon)
+        game._draw_cards(0, 1)
+        obs = game.observe(2)
+        for seed in range(15):
+            world = sample_physical_world(obs, {0: {'weapon': 2}}, seed)
+            self.assertEqual(world['hands'][0][0], known)
+        self.assertEqual(sample_physical_world(game.observe(0), {}, 13)['hands'][0], [known, weapon])
+
+    def test_unknown_order_is_sampled_between_exact_acquisitions(self):
+        game = setup_game(hands={0: ['weapon', 'steal', 'steal']})
+        first = steal_weapon(game)
+        game._draw_cards(0, 1)
+        second = steal_weapon(game)
+        obs = game.observe(2)
+        counts = {0: dict(card_kind_counts(game.players[0]['hand']))}
+        first_positions = set()
+        for seed in range(30):
+            hand = sample_physical_world(obs, counts, seed)['hands'][0]
+            self.assertEqual(hand[-1], second)
+            first_positions.add(hand.index(first))
+        self.assertGreater(len(first_positions), 1)
+
+    def test_kill_rescue_benefit_requires_a_hit(self):
+        game = setup_game(hands={0: ['kill']}, hp={1: 1})
+        obs = game.observe(0)
+        action = {'type': 'use_kill', 'target': 1}
+        agent = HeuristicAgent()
+        for dodge in (0., .5, 1.):
+            without, with_peach = [agent.score_action(obs, action, {1: {'dodge': dodge, 'peach': p}})
+                                   for p in (0., 1.)]
+            self.assertAlmostEqual(with_peach - without, (1.-.92*dodge)*(.55-agent.params.kill_finish_bonus))
+
+    def test_unavailable_judgment_never_adds_immediate_delayed_value(self):
+        game = setup_game(hands={0: ['indulgence', 'supply_shortage']}, hp={1: 2})
+        game.players[3]['hand'].extend(game.deck)
+        game.deck = []
+        obs = game.observe(0)
+        physical = sample_physical_beliefs(obs, samples=2)
+        self.assertEqual(physical.judgment_top, {'empty': 1.})
+        for scorer in (PhysicalProbabilityAgent(), TunableDelayedScorer(),
+                       TacticalTunableScorer(tactical_params=TacticalScoreParams(delayed_low_hp=.7))):
+            for kind in ('indulgence', 'supply_shortage'):
+                action = {'type': 'use_'+kind, 'target': 1}
+                self.assertAlmostEqual(scorer.score_physical_action(obs, action, {}, physical),
+                                       -scorer.card_value(kind, obs))
+
+    def test_hand_resource_versions_only_differ_on_duplicate_types(self):
+        for version in RULESETS:
+            game = position(version, ['kill'])
+            initial = game.card_conservation()
+            evaluators = ('material', 'tactical', 'tactical_judgment')
+            before = {e:evaluate_state(game, 0, e) for e in evaluators}
+            for e in evaluators:
+                self.assertEqual(before[e], evaluate_state(game, 0, e+'_count'))
+            for _ in range(2):
+                idx = next(i for i, c in enumerate(game.deck) if card_kind(c) == 'kill')
+                game.players[0]['hand'].append(game.deck.pop(idx))
+            self.assertEqual(game.card_conservation(), initial)
+            for e in evaluators:
+                self.assertEqual(before[e], evaluate_state(game, 0, e))
+                expected = .95 * math.tanh(math.atanh(before[e]/.95) + 2*HAND_WEIGHTS['kill']/8)
+                self.assertAlmostEqual(evaluate_state(game, 0, e+'_count'), expected)
+
     def test_public_steal_is_tracked_until_played(self):
         for version in RULESETS:
             with self.subTest(version=version):

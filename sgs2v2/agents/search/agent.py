@@ -28,13 +28,16 @@ HAND_WEIGHTS = {"kill": .6, "dodge": .8, "peach": 1., "draw2": 1.2,
                 "indulgence": .9, "supply_shortage": .9, "lightning": .35}
 GEAR_WEIGHTS = {"weapon": .8, "offensive_horse": .6, "defensive_horse": .6}
 DEFAULT_EVALUATORS = ("hp_only", "material", "tactical")
-EVALUATORS = (*DEFAULT_EVALUATORS, "tactical_judgment")
+TYPE_EVALUATORS = (*DEFAULT_EVALUATORS, "tactical_judgment")
+COUNT_EVALUATORS = {f"{name}_count": name for name in TYPE_EVALUATORS if name != "hp_only"}
+EVALUATORS = (*TYPE_EVALUATORS, *COUNT_EVALUATORS)
 JUDGMENT_WEIGHTS = {"indulgence": 2.0, "supply_shortage": 1.65,
                     "lightning_hit": 4.5, "lightning_transfer_discount": .5}
 LEAF_CONFIG = {"alive": 6., "hp": 1.5, "hand": HAND_WEIGHTS,
                "equipment": GEAR_WEIGHTS, "scale": 8., "nonterminal_bound": .95,
                "tactical": {"low_hp_dodge": .8, "critical_peach": 1.2, "reachable_kill_target": .3},
-               "tactical_judgment": JUDGMENT_WEIGHTS}
+               "tactical_judgment": JUDGMENT_WEIGHTS,
+               "hand_resource": {"legacy": "weighted distinct kinds", "_count": "weighted card counts"}}
 
 
 def _judgment_utility(game: Game, team: int) -> float:
@@ -74,16 +77,21 @@ def evaluate_state(game: Game, team: int, evaluator: str = "material") -> float:
         raise ValueError("Unknown evaluator")
     if game.terminal:
         return 0. if game.winner is None else 1. if game.winner == team else -1.
+    by_count = evaluator in COUNT_EVALUATORS
+    evaluator = COUNT_EVALUATORS.get(evaluator, evaluator)
     total = 0.
     for p in game.players:
         if not p["alive"]:
             continue
         material = 6. + 1.5 * p["hp"]
         if evaluator != "hp_only":
-            material += sum(HAND_WEIGHTS[c] for c in card_kind_counts(p["hand"]))
+            hand = card_kind_counts(p["hand"])
+            if by_count:
+                material += sum(HAND_WEIGHTS[c] * n for c, n in hand.items())
+            else:
+                material += sum(HAND_WEIGHTS[c] for c in hand)
             material += sum(GEAR_WEIGHTS[slot] for slot, card in p["equipment"].items() if card)
         if evaluator in ("tactical", "tactical_judgment"):
-            hand = card_kind_counts(p["hand"])
             material += .8 * (p["hp"] <= 2 and hand["dodge"] > 0)
             material += 1.2 * (p["hp"] <= 1 and hand["peach"] > 0)
             if hand["kill"]:

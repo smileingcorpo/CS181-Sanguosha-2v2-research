@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
-from experiments.evaluation.expanded_search_study import design, depth_differences, run_pair
+from experiments.evaluation.expanded_search_study import design, depth_differences, hand_resource_differences, run_pair
 
 
 class PhysicalDepthStudyTests(unittest.TestCase):
@@ -43,6 +43,19 @@ class PhysicalDepthStudyTests(unittest.TestCase):
     def test_no_difference_from_nonoverlapping_games(self):
         plan = design([1, 2], ['material'], ['fixed'])
         self.assertEqual(depth_differences([], plan), [])
+
+    def test_hand_resource_difference_matches_seed_and_team_at_equal_depth(self):
+        plan = design([2, 3], ['material', 'material_count'], ['fixed'])
+        def pair(group, seed, first, second):
+            return dict(group=group['id'], seed=seed,
+                        rows=[dict(team_a=1, result=second), dict(team_a=0, result=first)])
+        data = [pair(plan[0], 5, 'loss', 'win'), pair(plan[2], 5, 'win', 'win'),
+                pair(plan[0], 6, 'win', 'win'), pair(plan[2], 7, 'loss', 'loss'),
+                pair(plan[1], 5, 'loss', 'loss')]
+        result, = hand_resource_differences(data, plan)
+        self.assertEqual((result['depth'], result['seed_pairs']), (2, 1))
+        self.assertEqual(result['mean_win_rate_difference'], .5)
+        self.assertEqual((result['games_gained_wins'], result['games_lost_wins']), (1, 0))
 
 
 if __name__ == '__main__':

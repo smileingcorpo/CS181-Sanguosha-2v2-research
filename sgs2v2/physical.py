@@ -85,15 +85,15 @@ def build_physical_deck(counts: dict[str, int] | None = None) -> list[PhysicalCa
     return deck
 
 
-def known_physical_cards_by_seat(log: list[dict[str, Any]], viewer: int) -> dict[int, dict[str, PhysicalCard]]:
-    '''Track exact physical cards that visible history guarantees are held.'''
-    known: dict[int, dict[str, PhysicalCard]] = {}
+def _known_acquisitions(log: list[dict[str, Any]], viewer: int) -> dict[int, dict[str, tuple[int, PhysicalCard]]]:
+    """Return surviving exact acquisitions and positions in the visible log."""
+    known: dict[int, dict[str, tuple[int, PhysicalCard]]] = {}
 
     def remove(seat: int | None, card_id: str | None) -> None:
         if seat is not None and card_id is not None:
             known.setdefault(seat, {}).pop(card_id, None)
 
-    for event in log:
+    for index, event in enumerate(log):
         kind = event.get('kind')
         if kind == 'card_played':
             info = event.get('card_info') or {}
@@ -112,20 +112,74 @@ def known_physical_cards_by_seat(log: list[dict[str, Any]], viewer: int) -> dict
             card_id = info.get('card_id')
             remove(event.get('target'), card_id)
             if viewer == event.get('target') and event.get('source') != viewer and card_id:
-                known.setdefault(event['source'], {})[card_id] = card_from_info(info)
+                known.setdefault(event['source'], {})[card_id] = (index, card_from_info(info))
         elif kind == 'stolen_equipment':
             source = event.get('source')
             info = event.get('card_info') or {}
             if source is not None and source != viewer and info.get('card_id'):
-                known.setdefault(source, {})[info['card_id']] = card_from_info(info)
+                known.setdefault(source, {})[info['card_id']] = (index, card_from_info(info))
         elif kind == 'grace_pick' and event.get('seat') != viewer:
             info = event.get('card_info') or {}
             if info.get('card_id'):
-                known.setdefault(event['seat'], {})[info['card_id']] = card_from_info(info)
+                known.setdefault(event['seat'], {})[info['card_id']] = (index, card_from_info(info))
         elif kind == 'death':
             known.pop(event.get('seat'), None)
     known.pop(viewer, None)
     return {seat: cards for seat, cards in known.items() if cards}
+
+
+def known_physical_cards_by_seat(log: list[dict[str, Any]], viewer: int) -> dict[int, dict[str, PhysicalCard]]:
+    """Track exact physical cards that visible history guarantees are held."""
+    return {seat: {card_id: card for card_id, (_, card) in cards.items()}
+            for seat, cards in _known_acquisitions(log, viewer).items()}
+
+
+def _visible_hand_delta(event: dict[str, Any], seat: int, viewer: int) -> int:
+    kind = event['kind']
+    if kind == 'draw' and event['seat'] == seat:
+        return event['count']
+    if kind in ('grace_pick', 'card_played', 'discard') and event['seat'] == seat:
+        if kind == 'discard':
+            return -len(event['cards'])
+        return 1 if kind == 'grace_pick' else -1
+    if kind == 'dismantled_hand':
+        return -int(event['target'] == seat)
+    if kind == 'stolen_equipment':
+        return int(event['source'] == seat)
+    if kind == 'stolen_hand' or (kind == 'steal_attempt' and event['choice'] == 'random_hand'
+                                and viewer not in (event['source'], event['target'])):
+        return int(event['source'] == seat) - int(event['target'] == seat)
+    return 0
+
+
+def _sample_hand_order(anonymous, known_slots, log, seat, viewer, rng):
+    """Sample anonymous surviving slots, leaving exact acquisitions fixed.
+
+    In reverse time, undo public removals by restoring anonymous slots. Undo
+    acquisitions by choosing whether that slot survives in the sampled hand.
+    This is an exchangeable approximation for unobserved identities, not use
+    of the true hand order or a posterior conditioned on the card played.
+    """
+    if not known_slots:
+        return anonymous
+    cards = anonymous[:]
+    rng.shuffle(cards)
+    population = len(cards)
+    newest_first = []
+    for index in range(len(log) - 1, min(known_slots) - 1, -1):
+        if index in known_slots:
+            newest_first.append(known_slots[index])
+            continue
+        delta = _visible_hand_delta(log[index], seat, viewer)
+        if delta < 0:
+            population -= delta
+        for _ in range(max(0, delta)):
+            if not population:
+                break  # A synthetic or partial history can omit events.
+            if len(cards) and rng.randrange(population) < len(cards):
+                newest_first.append(cards.pop())
+            population -= 1
+    return list(reversed(newest_first + cards))
 
 
 def sample_physical_world(obs: dict[str, Any], sampled_hands: dict[int, dict[str, int]],
@@ -158,19 +212,21 @@ def sample_physical_world(obs: dict[str, Any], sampled_hands: dict[int, dict[str
     if Counter(str(card) for card in available.values()) != expected:
         raise ValueError('physical inventory and visible kind-level card counts disagree')
 
-    known = known_physical_cards_by_seat(obs.get('log', []), obs['viewer'])
+    log, viewer = obs.get('log', []), obs['viewer']
+    known = _known_acquisitions(log, viewer)
     rng = random.Random(seed)
+    order_rng = random.Random(seed ^ 0x0D3A)
     pool_by_kind: dict[str, list[PhysicalCard]] = {}
     for card in available.values():
         pool_by_kind.setdefault(card.kind, []).append(card)
     for cards in pool_by_kind.values():
         rng.shuffle(cards)
 
-    fixed: dict[int, list[PhysicalCard]] = {}
+    fixed: dict[int, dict[int, PhysicalCard]] = {}
     for seat, known_cards in known.items():
         allocation = Counter(sampled_hands.get(seat, {}))
-        fixed[seat] = []
-        for card_id, known_card in known_cards.items():
+        fixed[seat] = {}
+        for card_id, (index, known_card) in known_cards.items():
             # Exact history evidence may become stale after hidden steals.
             # Preserve it only if it agrees with the kind-level posterior.
             if allocation[known_card.kind] <= 0:
@@ -180,7 +236,7 @@ def sample_physical_world(obs: dict[str, Any], sampled_hands: dict[int, dict[str
                 continue
             available.pop(card_id)
             pool_by_kind[actual.kind].remove(actual)
-            fixed[seat].append(actual)
+            fixed[seat][index] = actual
             allocation[actual.kind] -= 1
 
     hands: dict[int, list[PhysicalCard]] = {}
@@ -190,8 +246,9 @@ def sample_physical_world(obs: dict[str, Any], sampled_hands: dict[int, dict[str
             hands[seat] = [card_from_info(info) for info in obs['hand_details']]
             continue
         allocation = Counter(sampled_hands.get(seat, {}))
-        held = list(fixed.get(seat, ()))
-        for card in held:
+        known_slots = fixed.get(seat, {})
+        held = []
+        for card in known_slots.values():
             allocation[card.kind] -= 1
         if any(count < 0 for count in allocation.values()):
             raise ValueError('sampled hand omits a history-known physical card')
@@ -201,9 +258,9 @@ def sample_physical_world(obs: dict[str, Any], sampled_hands: dict[int, dict[str
                 raise ValueError('sampled physical hand exceeds the available card identities')
             held.extend(cards[:count])
             del cards[:count]
-        if len(held) != player['hand_count']:
+        if len(held) + len(known_slots) != player['hand_count']:
             raise ValueError('sampled physical hand size mismatch')
-        hands[seat] = held
+        hands[seat] = _sample_hand_order(held, known_slots, log, seat, viewer, order_rng)
 
     def zone(values):
         return [card_from_info(value) for value in values]

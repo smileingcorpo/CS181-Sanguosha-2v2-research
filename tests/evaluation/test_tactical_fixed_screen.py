@@ -75,7 +75,8 @@ class TacticalScorerTests(unittest.TestCase):
             old = TacticalTunableScorer()
             new = TacticalTunableScorer(tactical_params=TacticalScoreParams(response_propensity=1.))
             finish = 3*.4 if hp==1 else 0.
-            expected = .08*.75*(.95-(2+2.8*(4-hp)/4)-finish)
+            rescue_resource = .55*.6 if hp==1 else 0.
+            expected = .08*.75*(.95-(2+2.8*(4-hp)/4)-finish-rescue_resource)
             self.assertAlmostEqual(new.score_physical_action(obs,a,beliefs,physical)-
                                    old.score_physical_action(obs,a,beliefs,physical),expected)
 

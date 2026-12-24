@@ -59,7 +59,7 @@ class TunableDelayedScorer(PhysicalProbabilityAgent):
             gain = self.score_params.supply_gain if supply else self.score_params.indulgence_gain
             suit = "club" if supply else "heart"
             target = obs["players"][action["target"]]
-            return ((1.-physical.judgment_top.get(suit, 0.)) *
+            return (self._judgment_failure_probability(physical, suit) *
                     (gain + (4-target["hp"])*.12) - self.card_value(kind[4:], obs))
         return super().score_physical_action(obs, action, card_beliefs, physical)
 
