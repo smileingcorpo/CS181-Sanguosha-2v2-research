@@ -14,21 +14,67 @@ from .agent import AgentParams, HeuristicAgent, observe_beliefs
 from sgs2v2.inference.physical_beliefs import PhysicalBeliefSummary, sample_physical_beliefs
 
 
+def ordered_aoe_value(obs, response_card, hands, params, response_propensity: float) -> float:
+    """One sampled world: follow action order and branch on optional responses.
+
+    Assume a player accepts an available rescue; use their own Peach before a
+    teammate's. This is still a heuristic damage score, not an engine rollout.
+    """
+    players = obs['players']
+    viewer = obs['viewer']
+    alive = frozenset(p['seat'] for p in players if p['alive'])
+    targets = [(viewer + i) % len(players) for i in range(1, len(players))
+               if (viewer + i) % len(players) in alive]
+    peaches = tuple(hands.get(p['seat'], {}).get('peach', 0) for p in players)
+
+    def follow(index, living, supply):
+        if index == len(targets):
+            return 0.
+        seat = targets[index]
+        target = players[seat]
+        team = target['team']
+        sign = 1. if team != obs['team'] else -1.
+        q = response_propensity if hands.get(seat, {}).get(response_card, 0) > 0 else 0.
+        blocked = 0.
+        if q:
+            blocked = q * (sign * params.forced_dodge_value + follow(index + 1, living, supply))
+            if q == 1.:
+                return blocked
+        damage = params.kill_damage + params.low_hp_bonus * (4 - target['hp']) / 4
+        if target['hp'] <= 1:
+            rescuer = seat if supply[seat] else next((other for other in living
+                       if players[other]['team'] == team and supply[other]), None)
+            if rescuer is None:
+                living = living - {seat}
+                damage += params.kill_finish_bonus
+                if not any(players[other]['team'] == team for other in living):
+                    return blocked + (1. - q) * sign * damage  # Engine ends the effect on a win.
+            else:
+                supply = supply[:rescuer] + (supply[rescuer] - 1,) + supply[rescuer + 1:]
+                damage += .55
+        return blocked + (1. - q) * (sign * damage + follow(index + 1, living, supply))
+
+    return follow(0, alive, peaches)
+
+
 class PhysicalProbabilityAgent(HeuristicAgent):
     """Experimental v0.3 policy using correlated hand and suit/rank posteriors."""
 
     def __init__(self, params: AgentParams | None = None, samples: int = 128,
-                 seed: int = 1, calibrator=None, joint_aoe: bool = False):
+                 seed: int = 1, calibrator=None, joint_aoe: bool = False, ordered_aoe: bool = False):
         if type(samples) is not int or samples <= 0:
             raise ValueError('samples must be a positive integer')
-        if type(joint_aoe) is not bool:
-            raise ValueError('joint_aoe must be a boolean')
+        if type(joint_aoe) is not bool or type(ordered_aoe) is not bool:
+            raise ValueError('AOE flags must be boolean')
+        if ordered_aoe and not joint_aoe:
+            raise ValueError('ordered_aoe requires joint_aoe')
         super().__init__(params=params, calibrator=calibrator,
                          inference_mode='history_plus_state')
         self.samples = samples
         self.seed = seed
         self.decisions = 0
         self.joint_aoe = joint_aoe
+        self.ordered_aoe = ordered_aoe
         self.last_beliefs: PhysicalBeliefSummary | None = None
 
     def choose_action(self, obs: dict[str, Any]) -> dict[str, Any]:
@@ -94,6 +140,9 @@ class PhysicalProbabilityAgent(HeuristicAgent):
                 return super().score_action(obs, action, adjusted)
         return super().score_action(obs, action, card_beliefs)
 
+    def _aoe_response_propensity(self) -> float:
+        return .92
+
     def _score_joint_aoe(self, obs: dict[str, Any], action: dict[str, Any],
                          physical: PhysicalBeliefSummary) -> float:
         """Score all AOE targets within each shared posterior hand sample.
@@ -109,6 +158,12 @@ class PhysicalProbabilityAgent(HeuristicAgent):
         targets = [p for p in obs['players'] if p['alive'] and p['seat'] != viewer]
         if not physical.hand_samples:
             return super().score_action(obs, action)
+
+        if self.ordered_aoe:
+            total = sum(ordered_aoe_value(obs, response_card, {**sample, viewer: own_hand},
+                                          self.params, self._aoe_response_propensity())
+                        for sample in physical.hand_samples)
+            return total / len(physical.hand_samples) - self.card_value(kind[4:], obs)
 
         total = 0.0
         for sampled_hands in physical.hand_samples:

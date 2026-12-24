@@ -1,0 +1,5 @@
+# Optional research/test dependencies. The rules engine and pure-policy games use only the standard library.
+# Verified package versions; choose the appropriate CPU/CUDA PyTorch build for the machine.
+numpy==2.2.6
+torch==2.7.1
+matplotlib==3.10.3

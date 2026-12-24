@@ -20,7 +20,7 @@ import time
 import traceback
 
 from experiments.evaluation.benchmark_belief_rollout import summarize
-from sgs2v2.agents.search.agent import BeliefSearchAgent, EVALUATORS, LEAF_CONFIG
+from sgs2v2.agents.search.agent import BeliefSearchAgent, DEFAULT_EVALUATORS, EVALUATORS, LEAF_CONFIG
 from sgs2v2.engine import Game
 from sgs2v2.agents.probability.agent import AgentParams, HeuristicAgent
 
@@ -176,7 +176,7 @@ def main():
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--depths", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     parser.add_argument("--eval-depth", type=int, default=3)
-    parser.add_argument("--evaluators", choices=EVALUATORS, nargs="+", default=list(EVALUATORS))
+    parser.add_argument("--evaluators", choices=EVALUATORS, nargs="+", default=list(DEFAULT_EVALUATORS))
     parser.add_argument("--full-factorial", action="store_true",
                         help="test every evaluator at every requested depth")
     parser.add_argument("--samples", type=int, default=8)

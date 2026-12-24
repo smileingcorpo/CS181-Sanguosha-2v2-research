@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from .agent import observe_beliefs
 from .belief_fixed import TACTICAL
+from .physical_agent import ordered_aoe_value
 from .tactical_tuned_fixed import TacticalTunedFixedAgent, TacticalScoreParams
 from .tuned_fixed import DelayedScoreParams
 from sgs2v2.agents.baselines.fixed import FixedRuleAgent, PRIORITY
@@ -20,6 +21,7 @@ class StructuralParams:
     open_candidates: bool = False
     joint_order: bool = False
     overflow: bool = False
+    ordered_aoe: bool = False
     def __post_init__(self):
         if any(type(x) is not bool for x in vars(self).values()):
             raise ValueError("Structural flags must be boolean")
@@ -27,9 +29,10 @@ class StructuralParams:
 
 class StructuredProbabilityFixedAgent(TacticalTunedFixedAgent):
     def __init__(self, structural=None, samples=32, seed=1):
-        super().__init__(DelayedScoreParams(2.45,2.4,1.25,True),
-                         TacticalScoreParams(kill_damage=2.5,aoe_cost=.8),samples,seed)
         self.structural=structural or StructuralParams()
+        super().__init__(DelayedScoreParams(2.45,2.4,1.25,True),
+                         TacticalScoreParams(kill_damage=2.5,aoe_cost=.8),samples,seed,
+                         ordered_aoe=self.structural.ordered_aoe)
 
     def _rescue(self,obs,hands,seat):
         team=obs['players'][seat]['team']
@@ -76,6 +79,9 @@ class StructuredProbabilityFixedAgent(TacticalTunedFixedAgent):
                     total+=t.forced_dodge_value  # opponent's extra response Kill
             else:
                 response='kill' if kind=='use_savage_assault' else 'dodge'
+                if self.structural.ordered_aoe:
+                    total += ordered_aoe_value(obs, response, hands, t, 1.)
+                    continue
                 for player in obs['players']:
                     seat=player['seat']
                     if not player['alive'] or seat==viewer:continue

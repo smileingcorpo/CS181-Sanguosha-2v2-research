@@ -91,6 +91,28 @@ class PhysicalCardsTests(unittest.TestCase):
         self.assertEqual(observation['hand_details'][0]['card_id'], next(
             c.card_id for c in game.players[0]['hand'] if c.kind == 'kill'))
 
+    def test_physical_kill_is_a_legal_duel_response(self):
+        game = setup_game(hands={0: ['duel', 'kill'], 1: ['kill']})
+        game.step({'type': 'use_duel', 'target': 1})
+        self.assertEqual((game.current, game.phase, game.players[1]['hp']), (1, 'respond_kill', 4))
+        game.step({'type': 'play_response_kill'})
+        self.assertEqual((game.current, game.phase), (0, 'respond_kill'))
+        game.step({'type': 'play_response_kill'})
+        self.assertEqual(game.players[1]['hp'], 3)
+        self.assertEqual(game.kills_used, 0)
+        self.assert_conserved(game)
+
+    def test_savage_assault_accepts_physical_kill_and_continues_in_seat_order(self):
+        game = setup_game(hands={0: ['savage_assault', 'weapon'], 1: ['kill'], 3: ['kill']})
+        game.step({'type': 'use_savage_assault'})
+        self.assertEqual((game.current, game.phase), (1, 'respond_kill'))
+        game.step({'type': 'play_response_kill'})
+        self.assertEqual((game.current, game.phase), (3, 'respond_kill'))
+        game.step({'type': 'pass'})
+        self.assertEqual([p['hp'] for p in game.players], [4, 4, 3, 3])
+        self.assertEqual((game.current, game.phase), (0, PLAY))
+        self.assert_conserved(game)
+
     def test_delayed_card_enters_public_judgment_area_and_is_not_replaced(self):
         game = setup_game({0: ['indulgence', 'indulgence']})
         legal = {'type': 'use_indulgence', 'target': 1}

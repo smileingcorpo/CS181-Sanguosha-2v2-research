@@ -124,7 +124,7 @@ class ExpandedGame(Game):
     def _advance_automatic(self):
         while not self.terminal:
             if self.phase == RESPOND_KILL:
-                if "kill" in self.players[self.current]["hand"]:
+                if card_kind_counts(self.players[self.current]["hand"])["kill"]:
                     return
                 self._event("no_response_kill", seat=self.current)
                 self._resolve_unblocked_kill()

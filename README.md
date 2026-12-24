@@ -1,6 +1,7 @@
 # 算法实现总览：三个规则版本与现存源代码
 
 > 最新独立文档：[算法实现总览与历次测试胜率](ALGORITHMS_README.md)。
+> 快速规则回归：`python -B -S -m unittest discover -s tests/engine -q`。训练、绘图和全部测试所需的依赖见 [requirements.txt](requirements.txt)；复查记录见[实现复查](docs/experiments/IMPLEMENTATION_FOLLOWUP.md)。
 
 
 本文整理：**每个游戏规则版本实现过哪些算法变体？它们现在由哪些源代码文件实现？**

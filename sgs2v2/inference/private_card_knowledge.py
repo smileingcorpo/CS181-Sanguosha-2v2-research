@@ -13,8 +13,11 @@ def known_cards_by_seat(visible_log: list[dict[str, Any]], viewer: int) -> dict[
     private ``stolen_hand`` event and can be tracked exactly.
     """
     known: dict[int, Counter[str]] = defaultdict(Counter)
+    has_exact_acquisitions = False
     for event in visible_log:
         kind = event.get("kind")
+        if kind in ("grace_pick", "stolen_equipment", "stolen_hand") and event.get("card_info"):
+            has_exact_acquisitions = True
         if kind == "card_played":
             seat, card = event.get("seat"), event.get("card")
             if seat is not None and card:
@@ -42,6 +45,10 @@ def known_cards_by_seat(visible_log: list[dict[str, Any]], viewer: int) -> dict[
             # source instead knows it as part of their own hand, not hidden.
             if viewer == target and source != viewer and source is not None and card:
                 known[source][card] += 1
+        elif kind == "stolen_equipment":
+            source, card = event.get("source"), event.get("card")
+            if source is not None and source != viewer and card:
+                known[source][card] += 1
         elif kind == "grace_pick":
             seat, card = event.get("seat"), event.get("card")
             if seat is not None and card and seat != viewer:
@@ -50,6 +57,13 @@ def known_cards_by_seat(visible_log: list[dict[str, Any]], viewer: int) -> dict[
             seat = event.get("seat")
             if seat is not None:
                 known[seat].clear()
+    if has_exact_acquisitions:
+        from sgs2v2.physical import known_physical_cards_by_seat
+
+        # A v0.3 player may play a different copy of the known card kind.
+        # Keep the stronger lower bound without double-counting the evidence.
+        for seat, cards in known_physical_cards_by_seat(visible_log, viewer).items():
+            known[seat] |= Counter(card.kind for card in cards.values())
     return {seat: {card: count for card, count in cards.items() if count > 0}
             for seat, cards in known.items() if seat != viewer and any(count > 0 for count in cards.values())}
 

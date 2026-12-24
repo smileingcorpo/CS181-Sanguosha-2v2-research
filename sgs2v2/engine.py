@@ -5,9 +5,8 @@ through observe(player); full_state() is intended for tests/debugging only.
 """
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from copy import deepcopy
-from itertools import combinations
 import random
 from typing import Any
 
@@ -47,6 +46,65 @@ PHYSICAL_CARD_COUNTS = {**EXPANDED_CARD_COUNTS, "indulgence": 3,
                         "supply_shortage": 2, "lightning": 1}
 RULESETS = {"v0.1": CARD_COUNTS, "v0.2": EXPANDED_CARD_COUNTS,
             "v0.3": PHYSICAL_CARD_COUNTS}
+
+
+_LOG_SCALARS = (str, int, float, bool, type(None))
+
+
+def _copy_log_value(value):
+    """Fast path for the engine's JSON-like event payloads."""
+    kind = type(value)
+    if kind in _LOG_SCALARS:
+        return value
+    if kind is list:
+        return [_copy_log_value(item) for item in value]
+    if kind is dict:
+        return {key: _copy_log_value(item) for key, item in value.items()}
+    return deepcopy(value)
+
+
+def _visible_event_snapshot(event):
+    snapshot = event.copy()
+    snapshot.pop("visible_to", None)
+    for key, value in snapshot.items():
+        if type(value) not in _LOG_SCALARS:
+            snapshot[key] = _copy_log_value(value)
+    return snapshot
+
+
+def _discard_multisets(hand, excess: int) -> list[tuple[str, ...]]:
+    """Enumerate distinct kind counts, preserving the old action order."""
+    if excess == 1:
+        return [(kind,) for kind in dict.fromkeys(map(card_kind, hand))]
+    positions = defaultdict(list)
+    for index, card in enumerate(hand):
+        positions[card_kind(card)].append(index)
+    kinds = sorted(positions)
+    if len(kinds) == 1:
+        return [(kinds[0],) * excess]
+    counts = [0] * len(kinds)
+    suffix = [0] * (len(kinds) + 1)
+    for i in range(len(kinds) - 1, -1, -1):
+        suffix[i] = suffix[i + 1] + len(positions[kinds[i]])
+    rows = []
+
+    def visit(i: int, remaining: int) -> None:
+        if i == len(kinds):
+            # For these counts, the old algorithm first found the tuple of
+            # indices made from the earliest occurrences of each kind.
+            first = tuple(sorted(j for k, n in zip(kinds, counts) for j in positions[k][:n]))
+            cards = tuple(k for k, n in zip(kinds, counts) for _ in range(n))
+            rows.append((first, cards))
+            return
+        low = max(0, remaining - suffix[i + 1])
+        high = min(remaining, len(positions[kinds[i]]))
+        for n in range(low, high + 1):
+            counts[i] = n
+            visit(i + 1, remaining - n)
+
+    visit(0, excess)
+    rows.sort()
+    return [cards for _, cards in rows]
 
 
 class Game:
@@ -254,14 +312,8 @@ class Game:
             excess = len(player["hand"]) - player["hp"]
             if excess <= 0:
                 return []
-            # Actions are unique multisets of card types, avoiding irrelevant physical-card identities.
-            hand_list = player["hand"]
-            seen: set[tuple[str, ...]] = set()
-            for indices in combinations(range(len(hand_list)), excess):
-                cards = tuple(sorted(card_kind(hand_list[i]) for i in indices))
-                if cards not in seen:
-                    seen.add(cards)
-                    actions.append({"type": "discard", "cards": list(cards)})
+            actions.extend({"type": "discard", "cards": list(cards)}
+                           for cards in _discard_multisets(player["hand"], excess))
 
         elif self.phase == DODGE:
             target = self.pending["target"]
@@ -303,7 +355,7 @@ class Game:
             "discard_pile": list(self.discard_pile),
             "pending": deepcopy(self.pending),
             "log": [
-                {k: v for k, v in event.items() if k != "visible_to"}
+                _visible_event_snapshot(event)
                 for event in self.log
                 if event.get("visible_to") is None or seat in event["visible_to"]
             ],

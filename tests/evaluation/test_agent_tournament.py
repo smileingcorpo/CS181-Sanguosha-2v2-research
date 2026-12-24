@@ -73,6 +73,20 @@ class AgentTournamentTests(unittest.TestCase):
         self.assertGreaterEqual(a['opponent_seconds'],0.)
         self.assertNotEqual(seat_seed(job['seed'],'random',0),seat_seed(job['seed'],'random',1))
 
+    def test_non_model_game_does_not_import_torch(self):
+        from builtins import __import__ as real_import
+
+        def no_torch(name, *args, **kwargs):
+            if name == 'torch' or name.startswith('torch.'):
+                raise ModuleNotFoundError(name)
+            return real_import(name, *args, **kwargs)
+
+        job = {'a':'random', 'b':'belief_fixed', 'seed':31, 'candidate_team':0,
+               'models':'unused', 'a_training_seed':None, 'b_training_seed':None}
+        with patch('builtins.__import__', side_effect=no_torch):
+            result = play(job)
+        self.assertGreater(result['decisions'], 0)
+
     def test_prior_and_belief_share_exact_fixed_scoring_parameters(self):
         prior=make_agent('prior_fixed',1,Path('.'))
         belief=make_agent('belief_fixed',1,Path('.'))

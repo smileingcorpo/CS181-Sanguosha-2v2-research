@@ -113,8 +113,9 @@ def seat_seed(seed, policy, seat):
 
 def play(job):
     """One complete real game; output includes both teams' decision cost and search work."""
-    import torch
-    torch.set_num_threads(1)
+    if job['a'] in MODEL_POLICIES or job['b'] in MODEL_POLICIES:
+        import torch
+        torch.set_num_threads(1)
     game = Game(job['seed'])
     policies = {}
     names = {}

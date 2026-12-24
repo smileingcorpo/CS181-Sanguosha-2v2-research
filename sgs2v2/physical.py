@@ -113,6 +113,11 @@ def known_physical_cards_by_seat(log: list[dict[str, Any]], viewer: int) -> dict
             remove(event.get('target'), card_id)
             if viewer == event.get('target') and event.get('source') != viewer and card_id:
                 known.setdefault(event['source'], {})[card_id] = card_from_info(info)
+        elif kind == 'stolen_equipment':
+            source = event.get('source')
+            info = event.get('card_info') or {}
+            if source is not None and source != viewer and info.get('card_id'):
+                known.setdefault(source, {})[info['card_id']] = card_from_info(info)
         elif kind == 'grace_pick' and event.get('seat') != viewer:
             info = event.get('card_info') or {}
             if info.get('card_id'):

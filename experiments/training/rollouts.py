@@ -9,15 +9,19 @@ from sgs2v2.agents.mappo.features import codec_for_ruleset
 from sgs2v2.agents.mappo.networks import distribution
 
 
+def opponent_action(game, opponent):
+    obs = game.observe(game.current)
+    return (opponent.choose_action(obs) if opponent is not None
+            else game.policy_rng.choice(obs['legal_actions']))
+
+
 def team_step(game, action, team, opponent):
     """No step/reward is lost if the opponent ends the game between allied nodes."""
     if game.players[game.current]['team'] != team:
         raise ValueError('Not an allied decision')
     game.step(action)
     while not game.terminal and game.players[game.current]['team'] != team:
-        obs = game.observe(game.current)
-        rival_action = opponent.choose_action(obs) if opponent else game.policy_rng.choice(obs['legal_actions'])
-        game.step(rival_action)
+        game.step(opponent_action(game, opponent))
     done = game.terminal
     reward = float(done and game.winner == team)
     return reward, done
@@ -57,8 +61,7 @@ class Collector:
         self.episodes[i] += 1
         self.games[i] = game
         while not game.terminal and game.players[game.current]['team'] != self.teams[i]:
-            obs = game.observe(game.current)
-            game.step(self.opponent.choose_action(obs) if self.opponent else game.policy_rng.choice(obs['legal_actions']))
+            game.step(opponent_action(game, self.opponent))
         if game.terminal:
             raise RuntimeError('Game ended before first allied decision')
         self.observations[i] = game.observe(game.current)
