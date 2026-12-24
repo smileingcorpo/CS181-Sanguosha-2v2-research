@@ -22,7 +22,7 @@ DELAYED_CARDS = ('indulgence', 'supply_shortage', 'lightning')
 class PhysicalCard:
     '''A physical card; equality and hashing use its unique identity.'''
 
-    __slots__ = ('kind', 'suit', 'rank', 'serial', 'card_id')
+    __slots__ = ('kind', 'suit', 'rank', 'serial', 'card_id', '_info')
 
     def __init__(self, kind: str, suit: str, rank: int, serial: int):
         self.kind = kind
@@ -30,6 +30,12 @@ class PhysicalCard:
         self.rank = rank
         self.serial = serial
         self.card_id = f'v03-{serial:03d}'
+        self._info = {
+            'kind': kind,
+            'suit': suit,
+            'rank': rank,
+            'card_id': self.card_id,
+        }
 
     def __str__(self) -> str:
         return self.kind
@@ -49,12 +55,7 @@ class PhysicalCard:
         return copied
 
     def info(self) -> dict[str, Any]:
-        return {
-            'kind': self.kind,
-            'suit': self.suit,
-            'rank': self.rank,
-            'card_id': self.card_id,
-        }
+        return dict(self._info)
 
 
 def card_info(card: str | PhysicalCard) -> dict[str, Any]:
@@ -245,6 +246,8 @@ class PhysicalGame(ExpandedGame):
 
     def _event(self, kind: str, public: bool = True,
                visible_to: list[int] | None = None, **data: Any) -> None:
+        if not getattr(self, 'record_log', True):
+            return
         before = len(self.log)
         super()._event(kind, public=public, visible_to=visible_to, **data)
         if len(self.log) == before:
@@ -470,7 +473,7 @@ class PhysicalGame(ExpandedGame):
         self._event('delay_place', source=seat, target=target, card=card,
                     card_info=card_info(physical))
 
-    def step(self, action: dict[str, Any]) -> dict[str, Any]:
+    def step(self, action: dict[str, Any], return_obs: bool = True) -> dict[str, Any] | None:
         if action.get('type') in {'use_indulgence', 'use_supply_shortage', 'use_lightning'}:
             if action not in self.legal_actions():
                 raise IllegalAction(f'Illegal action for phase {self.phase}: {action}')
@@ -480,11 +483,23 @@ class PhysicalGame(ExpandedGame):
             self._place_delayed_card(seat, kind, target)
             self._finish_resolving()
             self._advance_automatic()
+            if not return_obs:
+                return None
             return self.observe(self.current) if not self.terminal else {
                 'terminal': True, 'winner': self.winner,
                 'turn_count': self.turn_count,
             }
-        return super().step(action)
+        return super().step(action, return_obs=return_obs)
+
+    def clone(self, include_log: bool = True) -> 'PhysicalGame':
+        copy_game = super().clone(include_log=include_log)
+        for src, dst in zip(self.players, copy_game.players):
+            dst['judgment_area'] = list(src['judgment_area'])
+        copy_game.physical_inventory = self.physical_inventory
+        copy_game.skip_draw = self.skip_draw
+        copy_game.skip_play = self.skip_play
+        copy_game._turn_context = dict(self._turn_context) if self._turn_context is not None else None
+        return copy_game
 
     def full_state(self) -> dict[str, Any]:
         return {
@@ -515,32 +530,35 @@ class PhysicalGame(ExpandedGame):
             self._event('draw_identity', public=False, visible_to=[seat],
                         seat=seat, card_info=card_info(card))
 
-    def observe(self, seat: int) -> dict[str, Any]:
-        obs = super().observe(seat)
+    def observe(self, seat: int, include_details: bool = True,
+                legal_actions: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+        obs = super().observe(seat, legal_actions=legal_actions)
         for player, public in zip(self.players, obs['players']):
-            public['hand'] = ([card_kind(card) for card in player['hand']]
+            public['hand'] = ([card.kind for card in player['hand']]
                               if player['seat'] == seat else None)
             public['equipment'] = {
-                slot: card_kind(card) if card is not None else None
+                slot: card.kind if card is not None else None
                 for slot, card in player['equipment'].items()
             }
-            public['equipment_details'] = {
-                slot: card_info(card) if card is not None else None
-                for slot, card in player['equipment'].items()
-            }
-            public['judgment_area'] = [card_info(card) for card in player['judgment_area']]
+            public['judgment_area'] = [dict(card._info) for card in player['judgment_area']]
+            if include_details:
+                public['equipment_details'] = {
+                    slot: dict(card._info) if card is not None else None
+                    for slot, card in player['equipment'].items()
+                }
         obs['judgment_areas'] = {
-            str(player['seat']): [card_info(card) for card in player['judgment_area']]
+            str(player['seat']): [dict(card._info) for card in player['judgment_area']]
             for player in self.players
         }
-        obs['hand_details'] = [card_info(card) for card in self.players[seat]['hand']]
-        obs['discard_pile'] = [card_kind(card) for card in self.discard_pile]
-        obs['resolving'] = [card_kind(card) for card in self.resolving]
-        obs['public_pool'] = [card_kind(card) for card in self.public_pool]
-        obs['discard_details'] = [card_info(card) for card in self.discard_pile]
-        obs['resolving_details'] = [card_info(card) for card in self.resolving]
-        obs['public_pool_details'] = [card_info(card) for card in self.public_pool]
-        obs['physical_inventory'] = [card_info(card) for card in self.physical_inventory]
+        obs['discard_pile'] = [card.kind for card in self.discard_pile]
+        obs['resolving'] = [card.kind for card in self.resolving]
+        obs['public_pool'] = [card.kind for card in self.public_pool]
+        if include_details:
+            obs['hand_details'] = [dict(card._info) for card in self.players[seat]['hand']]
+            obs['discard_details'] = [dict(card._info) for card in self.discard_pile]
+            obs['resolving_details'] = [dict(card._info) for card in self.resolving]
+            obs['public_pool_details'] = [dict(card._info) for card in self.public_pool]
+            obs['physical_inventory'] = [dict(card._info) for card in self.physical_inventory]
         obs['turn_context'] = self._turn_context.copy() if self._turn_context else None
         obs['skip_draw'] = self.skip_draw
         obs['skip_play'] = self.skip_play

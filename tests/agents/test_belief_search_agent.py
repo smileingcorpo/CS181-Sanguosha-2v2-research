@@ -133,6 +133,22 @@ class BeliefSearchTests(unittest.TestCase):
         for kind in ("hp_only", "material", "tactical"):
             self.assertAlmostEqual(evaluate_state(game, 0, kind), -evaluate_state(game, 1, kind))
 
+    def test_material_evaluator_counts_duplicate_cards_in_v01_and_v03(self):
+        game = Game(19)
+        game.players[0]["hand"] = ["kill"]
+        one_kill = evaluate_state(game, 0, "material")
+        game.players[0]["hand"] = ["kill", "kill", "kill"]
+        three_kills = evaluate_state(game, 0, "material")
+        self.assertGreater(three_kills, one_kill)
+
+        v3 = Game(19, ruleset="v0.3")
+        kills = [c for c in v3.physical_inventory if c.kind == "kill"][:3]
+        v3.players[0]["hand"] = kills[:1]
+        v3_one = evaluate_state(v3, 0, "material")
+        v3.players[0]["hand"] = kills
+        v3_three = evaluate_state(v3, 0, "material")
+        self.assertGreater(v3_three, v3_one)
+
     def test_bad_parameters(self):
         for kwargs in ({"depth": 0}, {"samples": 0}, {"depth": 1.5}):
             with self.assertRaises(ValueError):

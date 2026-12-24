@@ -9,7 +9,10 @@ from pathlib import Path
 from urllib.parse import urlparse
 from sgs2v2.engine import Game
 from sgs2v2.agents.baselines import FixedRuleAgent
+from sgs2v2.agents.mcts.enhanced import EnhancedInformationSetMCTSAgent
+from sgs2v2.agents.mcts.guided import RuleGuidedInformationSetMCTSAgent
 from sgs2v2.agents.probability.agent import HeuristicAgent, observe_beliefs
+from sgs2v2.agents.probability.structured_fixed import StructuralParams, StructuredProbabilityFixedAgent
 from sgs2v2.agents.rollout.agent import BeliefRolloutAgent
 from sgs2v2.agents.search.agent import BeliefSearchAgent
 
@@ -34,18 +37,37 @@ ALGO['fixed']={'name':'Fixed-priority rule baseline (no inference)',
           '2. Always rescue and defend when possible; use a fixed card ranking for discards and public drafts.',
           '3. Follow fixed priorities for healing, drawing, equipment, disruption and attacks.',
           '4. Avoid group damage to a critically wounded teammate. No hidden-card probability, search or training.']}
+ALGO['structured']={'name':'Structured probability + fixed rule (structure_111, v0.3)',
+ 'steps':['1. Sample joint physical-card worlds consistent with visible cards, known history, and deductive negative evidence.',
+          '2. Score Kills, Duels, AOEs, and delayed tactics over the joint samples including rescue & hand-overflow opportunity cost.',
+          '3. Fall back to fixed-rule handling for non-tactical prep, responses, and discards.']}
+ALGO['ismcts']={'name':'Rule-guided Information Set MCTS (ISMCTS)',
+ 'steps':['1. Redeterminize hidden worlds from legal observation at every simulation.',
+          '2. Traverse the root-observer tree using availability-weighted UCT with observation-only root priors.',
+          '3. Complete each simulated rollout using a fast rule continuation and evaluate truncated leaves.',
+          '4. Select the root action with the highest visit count (robust child).']}
+ALGO['enhanced_ismcts']={'name':'Enhanced ISMCTS (deductive beliefs + fast FixedRule rollout + judgment leaf)',
+ 'steps':['1. Extract exact deductive negative evidence (no-dodge, no-kill, unrescued ally death, auto-skipped play) from visible logs.',
+          '2. Sample constraint-consistent physical worlds and run availability-UCT with prior-ordered expansion.',
+          '3. Roll out tails using fast FixedRule continuation and evaluate truncated states with judgment-area awareness.',
+          '4. Select the most visited root action (robust child).']}
 
 def spec(cfg):
  d=dict(ALGO[cfg['kind']])
  if cfg['kind']=='heuristic':d['settings']=[{'deck_prior':'Belief: deck composition + hidden hand sizes','state_only':'Belief: visible card depletion + hidden hand sizes','history_plus_state':'Belief: visible depletion + known cards from visible history'}[cfg['inference']], 'Default hand-coded heuristic weights']
- elif cfg['kind']=='search':d['settings']=[f"Depth: {cfg['depth']} decision nodes",f"Sampled worlds per decision: {cfg['samples']}",f"Leaf evaluator: { {'hp_only':'HP only','material':'HP + cards/equipment','tactical':'HP + material + tactical factors'}[cfg['evaluator']] }"]
+ elif cfg['kind']=='search':d['settings']=[f"Depth: {cfg['depth']} decision nodes",f"Sampled worlds per decision: {cfg['samples']}",f"Leaf evaluator: { {'hp_only':'HP only','material':'HP + cards/equipment','tactical':'HP + material + tactical factors','material_judgment':'HP + cards/equipment + judgment area'}[cfg['evaluator']] }"]
  elif cfg['kind']=='rollout':d['settings']=[f"Sampled worlds / random continuations: {cfg['samples']} per root action"]
+ elif cfg['kind']=='structured':d['settings']=[f"Joint physical samples: {cfg['samples']}","Deductive negative evidence: enabled"]
+ elif cfg['kind'] in ('ismcts','enhanced_ismcts'):d['settings']=[f"Step budget: {cfg.get('budget',1024)} engine decisions",f"Leaf evaluator: {cfg['evaluator']}"]
  return d
 
 def make_agent(c,seed):
  if c['kind']=='fixed':return FixedRuleAgent()
  if c['kind']=='heuristic':return HeuristicAgent(inference_mode=c['inference'])
+ if c['kind']=='structured':return StructuredProbabilityFixedAgent(StructuralParams(True,True,False,True),samples=max(8,c['samples']),seed=seed,deductive=True)
  if c['kind']=='search':return BeliefSearchAgent(depth=c['depth'],samples=c['samples'],seed=seed,evaluator=c['evaluator'])
+ if c['kind']=='ismcts':return RuleGuidedInformationSetMCTSAgent(budget=c.get('budget',1024),horizon=64,seed=seed,evaluator=c['evaluator'],root_prior_strength=1.0)
+ if c['kind']=='enhanced_ismcts':return EnhancedInformationSetMCTSAgent(budget=c.get('budget',1024),horizon=24,seed=seed,evaluator='material_judgment' if c['evaluator']=='material' else c['evaluator'],root_prior_strength=1.0,deductive=True)
  if c['kind']=='rollout':return BeliefRolloutAgent(samples=c['samples'],seed=seed,decision_cap=3000)
  return None
 
@@ -69,9 +91,9 @@ def start_game(payload):
  cfgs={'0':dict(payload.get('team0') or default_config('heuristic')),'1':dict(payload.get('team1') or default_config('search'))}
  for cfg in cfgs.values():
   if cfg['kind'] not in ALGO:raise ValueError('Unknown agent type')
-  cfg['depth']=max(1,min(4,int(cfg.get('depth',2))));cfg['samples']=max(1,min(32,int(cfg.get('samples',4))))
+  cfg['depth']=max(1,min(4,int(cfg.get('depth',2))));cfg['samples']=max(1,min(32,int(cfg.get('samples',4))));cfg['budget']=max(64,min(4096,int(cfg.get('budget',1024))))
   if cfg['kind']=='heuristic' and cfg.get('inference') not in ('deck_prior','state_only','history_plus_state'):raise ValueError('Unknown inference mode')
-  if cfg['kind']=='search' and cfg.get('evaluator') not in ('hp_only','material','tactical'):raise ValueError('Unknown leaf evaluator')
+  if cfg['kind'] in ('search','ismcts','enhanced_ismcts') and cfg.get('evaluator') not in ('hp_only','material','tactical','material_judgment'):raise ValueError('Unknown leaf evaluator')
  agents={t:make_agent(c,seed+int(t)*1009) for t,c in cfgs.items()}
  ruleset=payload.get('ruleset','v0.2')
  STATE.update(game=Game(seed,ruleset=ruleset),seed=seed,configs=cfgs,agents=agents,events=[],last_decision=None)
@@ -106,6 +128,9 @@ def decision_details(game,seat,cfg,agent,action):
  elif cfg['kind']=='search':
   diag=agent.diagnostics();d['ranked_actions']=[{'action':action_text(x['action']),'score':round(x['value'],3),'chosen':x['action']==action} for x in sorted(diag['scores'],key=lambda x:-x['value'])[:12]]
   st=diag['stats'];d['stats']={'Nodes':st['nodes'],'Sampled worlds':st['worlds'],'Pruned branches':st['cutoffs'],'Seconds':round(st['elapsed_seconds'],3)}
+ elif cfg['kind'] in ('ismcts','enhanced_ismcts'):
+  diag=agent.diagnostics();d['ranked_actions']=[{'action':action_text(x['action']),'score':round(x['value'] if x['value'] is not None else 0.,3),'chosen':x['action']==action} for x in sorted(diag['scores'],key=lambda x:-(x['visits'] or 0))[:12]]
+  st=diag['stats'];d['stats']={'Simulations':st['simulations'],'Engine steps':st['engine_steps'],'Tree nodes':st['tree_nodes'],'Seconds':round(st['elapsed_seconds'],3)}
  elif cfg['kind']=='rollout':d['note']='Rollout baseline currently exposes the selected action, but not per-candidate rollout diagnostics.'
  return d
 

@@ -10,7 +10,9 @@ import math
 import time
 from sgs2v2.agents.probability.agent import visible_unseen_counts
 from sgs2v2.agents.search.agent import EVALUATORS, complete_observation, evaluate_state
+from sgs2v2.engine import Game
 from sgs2v2.inference.belief_sampling import sample_hidden_hands
+from sgs2v2.inference.behavioral_beliefs import deductive_slot_caps, sample_hidden_hands_deductive
 from sgs2v2.inference.private_card_knowledge import known_cards_by_seat
 
 
@@ -33,17 +35,31 @@ class SimulationStats:
 
 
 class PosteriorWorlds:
-    def __init__(self, observation, seed):
+    def __init__(self, observation, seed, deductive=False):
         self.obs = observation
         self.seed = seed
+        self.deductive = bool(deductive)
         self.unseen = visible_unseen_counts(observation)
         self.sizes = {p['seat']:p['hand_count'] for p in observation['players']
                       if p['alive'] and p['seat'] != observation['viewer']}
         self.known = known_cards_by_seat(observation.get('log', []), observation['viewer'])
+        self.caps = (
+            deductive_slot_caps(
+                observation.get('log', []),
+                observation['viewer'],
+                tuple(observation.get('card_counts', ())) or None,
+            )
+            if self.deductive else {}
+        )
 
     def sample(self, index):
         seed = self.seed + index * 1000003
-        hands = sample_hidden_hands(self.unseen, self.sizes, self.known, samples=1, seed=seed)[0]
+        if self.deductive and self.caps:
+            hands = sample_hidden_hands_deductive(
+                self.unseen, self.sizes, self.known, self.caps, samples=1, seed=seed
+            )[0]
+        else:
+            hands = sample_hidden_hands(self.unseen, self.sizes, self.known, samples=1, seed=seed)[0]
         return complete_observation(self.obs, hands, seed)
 
 
@@ -60,8 +76,8 @@ def observe_transition_key(game, viewer):
     new private cards branch separately; opponents' private draws do not.
     """
     import json
-    observation = game.observe(viewer)
-    observation.pop('legal_actions')
+    observation = game.observe(viewer, legal_actions=[]) if isinstance(game, Game) else game.observe(viewer)
+    observation.pop('legal_actions', None)
     observation['players'][viewer]['hand'].sort()
     return json.dumps(observation, sort_keys=True, separators=(',', ':'))
 
@@ -93,14 +109,24 @@ class SimulationAgentBase:
     def step(self, game, action):
         if self.last_stats.engine_steps >= self.budget:
             raise RuntimeError('Simulation budget exceeded')
-        game.step(action)
+        if isinstance(game, Game):
+            game.step(action, return_obs=False)
+        else:
+            game.step(action)
         self.last_stats.engine_steps += 1
 
     def random_tail(self, game, depth, rng):
-        while not game.terminal and depth < self.horizon and self.last_stats.engine_steps < self.budget:
-            self.step(game, rng.choice(game.legal_actions()))
-            game.log.clear()  # Random continuation never reads history.
-            depth += 1
+        prev_record = getattr(game, 'record_log', True)
+        if hasattr(game, 'record_log'):
+            game.record_log = False
+        try:
+            while not game.terminal and depth < self.horizon and self.last_stats.engine_steps < self.budget:
+                self.step(game, rng.choice(game.legal_actions()))
+                game.log.clear()  # Random continuation never reads history.
+                depth += 1
+        finally:
+            if hasattr(game, 'record_log'):
+                game.record_log = prev_record
         return depth
 
     def finish_simulation(self, game, depth, team):

@@ -79,6 +79,7 @@ class Game:
         self.discard_pile: list[str] = []
         self.resolving: list[str] = []
         self.log: list[dict[str, Any]] = []
+        self.record_log: bool = True
         self.turn_count = 0
         self.current = 0
         self.phase: str | None = None
@@ -113,6 +114,8 @@ class Game:
         }
 
     def _event(self, kind: str, public: bool = True, visible_to: list[int] | None = None, **data: Any) -> None:
+        if not getattr(self, "record_log", True):
+            return
         event = {"kind": kind, **data}
         if public or visible_to is not None:
             event["visible_to"] = None if public else list(visible_to or [])
@@ -280,9 +283,15 @@ class Game:
     def current_player(self) -> int | None:
         return None if self.terminal else self.current
 
-    def observe(self, seat: int) -> dict[str, Any]:
+    def observe(self, seat: int, legal_actions: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         """Return only public information plus this player's own private hand."""
         own = self.players[seat]
+        if legal_actions is not None:
+            actions_out = [dict(a, cards=list(a["cards"])) if "cards" in a else dict(a) for a in legal_actions]
+        elif seat == self.current:
+            actions_out = [dict(a, cards=list(a["cards"])) if "cards" in a else dict(a) for a in self.legal_actions()]
+        else:
+            actions_out = []
         return {
             "ruleset": self.ruleset,
             "card_counts": dict(self.card_counts),
@@ -301,13 +310,13 @@ class Game:
             ],
             "deck_count": len(self.deck),
             "discard_pile": list(self.discard_pile),
-            "pending": deepcopy(self.pending),
+            "pending": dict(self.pending) if self.pending is not None else None,
             "log": [
                 {k: v for k, v in event.items() if k != "visible_to"}
                 for event in self.log
                 if event.get("visible_to") is None or seat in event["visible_to"]
             ],
-            "legal_actions": deepcopy(self.legal_actions() if seat == self.current else []),
+            "legal_actions": actions_out,
             "terminal": self.terminal,
             "winner": self.winner,
         }
@@ -428,7 +437,7 @@ class Game:
         self.discard_pile.extend(cards)
         self._event("death", seat=seat, revealed=cards)
 
-    def step(self, action: dict[str, Any]) -> dict[str, Any]:
+    def step(self, action: dict[str, Any], return_obs: bool = True) -> dict[str, Any] | None:
         if self.terminal:
             raise IllegalAction("Game is over")
         legal = self.legal_actions()
@@ -541,13 +550,51 @@ class Game:
             raise IllegalAction(f"Unhandled action: {action}")
 
         self._advance_automatic()
+        if not return_obs:
+            return None
         return self.observe(self.current) if not self.terminal else {
             "terminal": True, "winner": self.winner, "turn_count": self.turn_count
         }
 
-    def clone(self) -> "Game":
-        """Return an independent copy for search rollouts."""
-        return deepcopy(self)
+    def clone(self, include_log: bool = True) -> "Game":
+        """Return an independent copy for search rollouts without full deepcopy overhead."""
+        copy_game = object.__new__(type(self))
+        copy_game.ruleset = self.ruleset
+        copy_game.card_counts = self.card_counts
+        copy_game.seed = self.seed
+        rng = random.Random()
+        rng.setstate(self.rng.getstate())
+        copy_game.rng = rng
+        policy_rng = random.Random()
+        policy_rng.setstate(self.policy_rng.getstate())
+        copy_game.policy_rng = policy_rng
+        copy_game.deck = list(self.deck)
+        copy_game.players = [
+            {
+                "seat": p["seat"],
+                "team": p["team"],
+                "hp": p["hp"],
+                "alive": p["alive"],
+                "hand": list(p["hand"]),
+                "equipment": dict(p["equipment"]),
+            }
+            for p in self.players
+        ]
+        copy_game.discard_pile = list(self.discard_pile)
+        copy_game.resolving = list(self.resolving)
+        copy_game.log = deepcopy(self.log) if (include_log and self.log) else []
+        copy_game.record_log = include_log and getattr(self, "record_log", True)
+        copy_game.turn_count = self.turn_count
+        copy_game.current = self.current
+        copy_game.phase = self.phase
+        copy_game.active_uses = self.active_uses
+        copy_game.kills_used = self.kills_used
+        copy_game.pending = dict(self.pending) if self.pending is not None else None
+        copy_game.terminal = self.terminal
+        copy_game.winner = self.winner
+        if hasattr(self, "_kill_attacker"):
+            copy_game._kill_attacker = self._kill_attacker
+        return copy_game
 
     def card_conservation(self) -> Counter:
         cards = list(self.deck) + list(self.discard_pile) + list(self.resolving)

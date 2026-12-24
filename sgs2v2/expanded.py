@@ -21,11 +21,29 @@ class ExpandedGame(Game):
         self.public_pool = []
         return super().reset(seed)
 
-    def observe(self, seat):
-        obs = super().observe(seat)
-        obs["effect"] = deepcopy(self.effect)
+    def observe(self, seat, legal_actions=None):
+        obs = super().observe(seat, legal_actions=legal_actions)
+        if self.effect is None:
+            obs["effect"] = None
+        else:
+            eff = dict(self.effect)
+            if "targets" in eff:
+                eff["targets"] = list(eff["targets"])
+            obs["effect"] = eff
         obs["public_pool"] = list(self.public_pool)
         return obs
+
+    def clone(self, include_log: bool = True):
+        copy_game = super().clone(include_log=include_log)
+        if self.effect is None:
+            copy_game.effect = None
+        else:
+            eff = dict(self.effect)
+            if "targets" in eff:
+                eff["targets"] = list(eff["targets"])
+            copy_game.effect = eff
+        copy_game.public_pool = list(self.public_pool)
+        return copy_game
 
     def full_state(self):
         return {**super().full_state(), "effect": deepcopy(self.effect),
@@ -124,7 +142,7 @@ class ExpandedGame(Game):
     def _advance_automatic(self):
         while not self.terminal:
             if self.phase == RESPOND_KILL:
-                if "kill" in self.players[self.current]["hand"]:
+                if any(card_kind(c) == "kill" for c in self.players[self.current]["hand"]):
                     return
                 self._event("no_response_kill", seat=self.current)
                 self._resolve_unblocked_kill()
@@ -170,7 +188,7 @@ class ExpandedGame(Game):
                 self._event("grace_reveal", source=seat, cards=list(self.public_pool))
         self._prompt_effect()
 
-    def step(self, action):
+    def step(self, action, return_obs: bool = True):
         if self.terminal or action not in self.legal_actions():
             raise IllegalAction(f"Illegal action for phase {self.phase}: {action}")
         kind, seat = action["type"], self.current
@@ -205,6 +223,8 @@ class ExpandedGame(Game):
             self.effect["index"] += 1
             self._prompt_effect()
         else:
-            return super().step(action)
+            return super().step(action, return_obs=return_obs)
         self._advance_automatic()
+        if not return_obs:
+            return None
         return self.observe(self.current) if not self.terminal else {"terminal": True, "winner": self.winner, "turn_count": self.turn_count}

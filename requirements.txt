@@ -1,0 +1,4 @@
+# Core dependencies (engine, probability inference, search, and MCTS run on Python stdlib only)
+numpy>=1.24
+matplotlib>=3.7
+torch>=2.0
