@@ -16,7 +16,8 @@ import time
 import numpy as np
 import torch
 from sgs2v2.agents.mappo.features import codec_for_ruleset
-from sgs2v2.agents.mappo.networks import Actor, Critic, distribution
+# Keep Actor available to the historical frozen-checkpoint reconstruction entry point.
+from sgs2v2.agents.mappo.networks import Actor, Critic, distribution, training_actor
 from .rollouts import Collector, gae
 from .evaluate import evaluate_actor
 from experiments.maintenance.resume_frozen_mappo import retry_writer
@@ -122,8 +123,9 @@ def parse_args():
     p.add_argument('--steps', type=int, default=1000000, help='Allied actual decision nodes, not role turns')
     p.add_argument('--ruleset', choices=('v0.1','v0.2','v0.3'), default='v0.1')
     p.add_argument('--seed', type=int, default=11)
+    p.add_argument('--target-context', action='store_true', help='v0.3 only: give each legal action its target public features')
     p.add_argument('--critic-mode', choices=('centralized','local'), default='centralized')
-    p.add_argument('--opponent', choices=('balanced','fixed','random'), default='balanced')
+    p.add_argument('--opponent', choices=('balanced','fixed','random','pool'), default='balanced')
     p.add_argument('--device', choices=('cpu','cuda'), default='cpu')
     p.add_argument('--threads', type=int, default=1)
     p.add_argument('--n-envs', type=int, default=8)
@@ -151,7 +153,7 @@ def parse_args():
     p.add_argument('--validation-seed',type=int,default=90000000)
     p.add_argument('--test-seed',type=int,default=95000000)
     p.add_argument('--validation-opponents',nargs='+',choices=('balanced','fixed','aggressive','random'),default=['balanced'])
-    p.add_argument('--final-opponents',nargs='+',choices=('balanced','fixed','aggressive','random'),default=['balanced','random','aggressive'])
+    p.add_argument('--final-opponents',nargs='+',choices=('balanced','fixed','aggressive','random','structure_111'),default=['balanced','random','aggressive'])
     p.add_argument('--save-best-validation',action='store_true')
     p.add_argument('--archive-full',action='store_true')
     p.add_argument('--save-evaluation-rows',action='store_true')
@@ -162,6 +164,8 @@ def parse_args():
             p.error(key + ' must be positive')
     if a.seed < 0 or a.max_hours < 0 or not 0 < a.gamma <= 1 or not 0 <= a.gae_lambda <= 1:
         p.error('Invalid seed, time limit, gamma, or lambda')
+    if 'structure_111' in a.final_opponents and a.ruleset!='v0.3':p.error('structure_111 requires v0.3')
+    if a.target_context and a.ruleset != 'v0.3':p.error('--target-context requires v0.3')
     if a.expert_coef < 0 or a.expert_decay_steps <= 0 or min(a.validation_seed,a.test_seed)<0:
         p.error('Invalid expert or evaluation configuration')
     if len(set(a.validation_opponents)) != len(a.validation_opponents) or len(set(a.final_opponents)) != len(a.final_opponents):p.error('Duplicate opponents')
@@ -197,15 +201,15 @@ def main():
         if args.init_actor:
             config['initial_actor_sha256'] = hashlib.sha256(Path(args.init_actor).read_bytes()).hexdigest()
         hashes = source_hashes()
-        feature_version = codec_for_ruleset(args.ruleset).FEATURE_VERSION
-        actor, critic = Actor(args.hidden, feature_version).to(args.device), Critic(args.hidden, feature_version).to(args.device)
+        feature_version = codec_for_ruleset(args.ruleset, 4 if args.target_context else None).FEATURE_VERSION
+        actor, critic = training_actor(args.hidden, feature_version).to(args.device), Critic(args.hidden, feature_version).to(args.device)
         if args.init_actor and not args.resume:
             init = torch.load(args.init_actor,map_location=args.device,weights_only=True)
             if init['feature_version'] != feature_version or init['hidden'] != args.hidden:raise ValueError('Initialization feature/hidden mismatch')
             actor.load_state_dict(init['actor'])
         actor_optim = torch.optim.Adam(actor.parameters(), lr=args.learning_rate, eps=1e-5)
         critic_optim = torch.optim.Adam(critic.parameters(), lr=args.learning_rate, eps=1e-5)
-        collector = Collector(args.seed, args.n_envs, args.critic_mode, args.opponent, args.ruleset)
+        collector = Collector(args.seed, args.n_envs, args.critic_mode, args.opponent, args.ruleset, feature_version)
         if args.resume:
             # Full local checkpoints contain Game objects. Never load untrusted files.
             saved = torch.load(args.out / 'latest.pt', map_location=args.device, weights_only=False)
@@ -251,7 +255,8 @@ def main():
             payload = {'status':status,'pid':os.getpid(),'steps':steps,'target_steps':args.steps,'updates':update,
                        'completed_training_games':collector.completed_games,'training_wins':collector.completed_wins,
                        'elapsed_seconds':elapsed,'steps_per_second':steps / max(elapsed,1e-6),'critic_mode':args.critic_mode,
-                       'seed':args.seed, **(extra or {})}
+                       'seed':args.seed, 'opponent_game_counts':dict(getattr(collector,'opponent_game_counts',{})),
+                       **(extra or {})}
             atomic_json(args.out / 'status.json', payload)
             (args.out / 'STATUS.md').write_text(f"# MAPPO training\n\nStatus: {status}\nSteps: {steps}/{args.steps}\n"
                 f"Completed training games: {collector.completed_games}\nCritic: {args.critic_mode}\nSeed: {args.seed}\n"

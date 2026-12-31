@@ -1,6 +1,6 @@
 """Deployable observation-only actor. Does not construct or call a Critic."""
 import torch
-from .features import codec_for_version
+from .features import codec_for_version, ruleset_for_version
 from .networks import Actor, distribution
 
 
@@ -8,7 +8,7 @@ class MAPPOAgent:
     def __init__(self, checkpoint, deterministic=True, device='cpu'):
         payload = torch.load(checkpoint, map_location=device, weights_only=True)
         self.codec = codec_for_version(payload['feature_version'])
-        self.ruleset = {1: 'v0.1', 2: 'v0.2', 3: 'v0.3'}[self.codec.FEATURE_VERSION]
+        self.ruleset = ruleset_for_version(self.codec.FEATURE_VERSION)
         if payload.get('ruleset', self.ruleset) != self.ruleset:
             raise ValueError('Checkpoint ruleset/feature version mismatch')
         self.actor = Actor(payload['hidden'], self.codec.FEATURE_VERSION).to(device)

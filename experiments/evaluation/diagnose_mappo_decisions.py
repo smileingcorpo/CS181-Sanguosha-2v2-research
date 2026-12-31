@@ -1,4 +1,4 @@
-"""Decision-level diagnosis of frozen v0.2 MAPPO against its rule opponent.
+"""Decision-level diagnosis of frozen MAPPO against a rule opponent.
 
 Shadow disagreements are not errors by definition. A stratified reservoir of
 mismatches is followed by paired single-action replacement rollouts from the
@@ -12,6 +12,7 @@ from pathlib import Path
 import argparse,hashlib,json,random,time
 import torch
 from sgs2v2.engine import Game
+from sgs2v2.agents.baselines.fixed import FixedRuleAgent
 from sgs2v2.agents.mappo.agent import MAPPOAgent
 from sgs2v2.agents.probability.agent import HeuristicAgent
 from experiments.evaluation.expanded_baselines import atomic_json
@@ -48,25 +49,35 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True)
     p.add_argument('--models',type=Path,default=Path('generated_data/expanded_long_tasks_20261215/training'))
     p.add_argument('--pairs',type=int,default=20);p.add_argument('--roots-per-category',type=int,default=8)
-    p.add_argument('--seed',type=int,default=79400000);a=p.parse_args()
+    p.add_argument('--seed',type=int,default=79400000)
+    p.add_argument('--ruleset',choices=('v0.2','v0.3'),default='v0.2')
+    p.add_argument('--opponent',choices=('balanced','fixed'),default='balanced')
+    p.add_argument('--checkpoints',type=Path,nargs=3,metavar='ACTOR',help='Actor files for training seeds 11, 22 and 33, in order')
+    a=p.parse_args()
+    if a.pairs < 1 or a.roots_per_category < 1 or a.seed < 0:p.error('Invalid diagnostic budget or seed')
     a.out.mkdir(parents=True,exist_ok=True)
     if (a.out/'summary.json').exists():raise ValueError('Choose fresh diagnostic output')
-    torch.set_num_threads(1);rule=HeuristicAgent();started=time.perf_counter()
+    torch.set_num_threads(1);rule=FixedRuleAgent() if a.opponent=='fixed' else HeuristicAgent();started=time.perf_counter()
     phases=defaultdict(Counter);confusion=defaultdict(Counter);opportunities=Counter();selected=Counter();teacher_selected=Counter()
     disagreement_types=Counter();reservoirs=defaultdict(list);seen=Counter();rng=random.Random(20261215)
-    games=[];models={};model_hashes={}
+    games=[];models={};model_hashes={};allied_nodes=Counter()
     def status(state,**extra):atomic_json(a.out/'status.json',dict(status=state,games=len(games),target_games=a.pairs*2*3,elapsed_seconds=time.perf_counter()-started,**extra))
-    for training_seed in (11,22,33):
-        path=a.models/f'centralized_seed{training_seed}'/'actor_latest.pt';actor=MAPPOAgent(path);models[training_seed]=actor
+    seeds=(11,22,33)
+    paths=a.checkpoints or [a.models/f'centralized_seed{s}'/'actor_latest.pt' for s in seeds]
+    for training_seed,path in zip(seeds,paths):
+        actor=MAPPOAgent(path);models[training_seed]=actor
+        if actor.ruleset!=a.ruleset or actor.metadata.get('seed',training_seed)!=training_seed:
+            raise ValueError(f'Checkpoint ruleset or seed mismatch: {path}')
         model_hashes[str(training_seed)]=hashlib.sha256(path.read_bytes()).hexdigest()
         for i in range(a.pairs):
             for team in (0,1):
-                game=Game(a.seed+i,ruleset='v0.2');expected=Counter(game.card_counts);steps=0
+                game=Game(a.seed+i,ruleset=a.ruleset);expected=Counter(game.card_counts);steps=0
                 while not game.terminal:
                     seat=game.current;obs=game.observe(seat)
                     if any(p['hand'] is not None for p in obs['players'] if p['seat']!=seat):raise AssertionError('Hidden information leak')
                     if game.players[seat]['team']==team:
                         action=actor.choose_action(obs)
+                        allied_nodes['choice' if len(obs['legal_actions'])>1 else 'forced']+=1
                         if len(obs['legal_actions'])>1:
                             teacher=rule.choose_action(obs);phase=obs['phase'];phases[phase]['choices']+=1
                             selected[action['type']]+=1;teacher_selected[teacher['type']]+=1
@@ -104,7 +115,8 @@ def main():
             rule_replacement_better=sum(b['rule_minus_actor']>0 for b in subset),actor_better=sum(b['rule_minus_actor']<0 for b in subset),same_outcome=sum(b['rule_minus_actor']==0 for b in subset),
             mean_rule_minus_actor=sum(b['rule_minus_actor'] for b in subset)/len(subset) if subset else None))
     phase_report={phase:dict(c,agreement=c['same_action']/c['choices']) for phase,c in phases.items()}
-    summary=dict(games=len(games),models_sha256=model_hashes,phase_report=phase_report,
+    summary=dict(games=len(games),opponent=a.opponent,ruleset=a.ruleset,first_seed=a.seed,
+        allied_nodes=dict(allied_nodes),models_sha256=model_hashes,phase_report=phase_report,
         action_opportunities=dict(opportunities),actor_selected=dict(selected),rule_selected_on_same_states=dict(teacher_selected),
         confusion={phase:[dict(actor=k[0],rule=k[1],count=v) for k,v in counter.most_common()] for phase,counter in confusion.items()},
         counterfactual_by_category=grouped,paired_roots=len(branches),

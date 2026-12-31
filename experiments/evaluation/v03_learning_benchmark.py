@@ -26,6 +26,7 @@ def source_hashes():
     files=['experiments/evaluation/v03_learning_benchmark.py','sgs2v2/engine.py',
            'sgs2v2/expanded.py','sgs2v2/physical.py','sgs2v2/agents/mappo/features_v3.py',
            'sgs2v2/agents/mappo/agent.py','sgs2v2/agents/mappo/networks.py',
+           'sgs2v2/agents/mappo/features.py','sgs2v2/agents/mappo/features_target.py',
            'sgs2v2/agents/baselines/fixed.py','sgs2v2/agents/probability/agent.py',
            'sgs2v2/agents/probability/belief_fixed.py','sgs2v2/agents/probability/physical_agent.py',
            'sgs2v2/inference/physical_beliefs.py','sgs2v2/inference/belief_sampling.py',
@@ -105,7 +106,7 @@ def main():
     if args.pairs<2 or args.seed<0:parser.error('Use at least two seed pairs and a nonnegative seed')
     if not args.mappo.is_file() or not args.vdma.is_file():parser.error('Both Actor checkpoints must exist')
     mappo_payload=torch.load(args.mappo,map_location='cpu',weights_only=True)
-    if mappo_payload.get('feature_version')!=3 or mappo_payload.get('ruleset')!='v0.3':
+    if mappo_payload.get('feature_version') not in (3,4) or mappo_payload.get('ruleset')!='v0.3':
         raise ValueError('MAPPO checkpoint is not v0.3')
     out=args.out.resolve()
     config={'ruleset':'v0.3','pairs':args.pairs,'seed_start':args.seed,'groups':list(PAIRS),

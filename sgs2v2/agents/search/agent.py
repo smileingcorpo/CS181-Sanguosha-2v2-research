@@ -15,9 +15,10 @@ import random
 import time
 from typing import Any
 
-from sgs2v2.inference.belief_sampling import sample_hidden_hands
+from sgs2v2.inference.belief_sampling import map_hidden_hands, sample_hidden_hands
 from sgs2v2.engine import CARD_COUNTS, DODGE, DYING_ALLY, DYING_SELF, Game, card_kind, card_kind_counts
-from sgs2v2.agents.probability.agent import visible_unseen_counts
+from sgs2v2.agents.probability.agent import HeuristicAgent, visible_unseen_counts
+from sgs2v2.agents.baselines.fixed import FixedRuleAgent
 from sgs2v2.inference.private_card_knowledge import known_cards_by_seat
 
 HAND_WEIGHTS = {"kill": .6, "dodge": .8, "peach": 1., "draw2": 1.2,
@@ -310,3 +311,144 @@ class BeliefSearchAgent:
 
     def diagnostics(self) -> dict:
         return {"stats": asdict(self.last_stats), "scores": self.last_scores}
+
+
+def map_world_from_observation(obs: dict[str, Any]) -> Game:
+    """Complete one observation with the exact joint MAP hidden-hand counts."""
+    sizes = {p["seat"]: p["hand_count"] for p in obs["players"]
+             if p["alive"] and p["seat"] != obs["viewer"]}
+    hands = map_hidden_hands(
+        visible_unseen_counts(obs), sizes,
+        known_cards_by_seat(obs.get("log", []), obs["viewer"]),
+    )
+    return complete_observation(obs, hands, seed=0x4D4150)
+
+
+class MAPHeuristicAgent:
+    """Score each root action with the heuristic under one joint MAP world.
+
+    The completed world is inferred from the observation; the real engine state
+    is never read. Point-mass beliefs are supplied to the existing heuristic
+    scorer, so this is an omniscient-within-MAP approximation, not a legal
+    player's true-information policy.
+    """
+    def __init__(self):
+        self.policy = HeuristicAgent(inference_mode="state_only")
+        self.last_scores: list[dict[str, Any]] = []
+
+    def choose_action(self, obs: dict[str, Any]) -> dict[str, Any]:
+        if obs["terminal"] or obs["current_player"] != obs["viewer"]:
+            raise ValueError("Need the current player's nonterminal observation")
+        actions = obs["legal_actions"]
+        if not actions:
+            raise ValueError("No legal actions")
+        world = map_world_from_observation(obs)
+        beliefs = {}
+        for player in world.players:
+            seat = player["seat"]
+            if seat == obs["viewer"] or not player["alive"]:
+                continue
+            counts = card_kind_counts(player["hand"])
+            beliefs[seat] = {kind: float(counts[kind] > 0) for kind in CARD_COUNTS}
+        scored = [(self.policy.score_action(obs, action, beliefs), index, action)
+                  for index, action in enumerate(actions)]
+        self.last_scores = [{"action": deepcopy(action), "value": score}
+                            for score, _, action in scored]
+        return max(scored, key=lambda row: (row[0], -row[1]))[2]
+
+
+# Backward-compatible name used by the initial MAP decision pilot. It is not
+# the FixedRuleAgent rollout method below.
+MAPRuleAgent = MAPHeuristicAgent
+
+
+class MAPFixedRuleAgent:
+    """Evaluate every root action by a FixedRuleAgent rollout in one MAP world.
+
+    The root action is selected using the completed MAP simulator, but every
+    continuation decision is made from that seat's ordinary observation by the
+    unmodified FixedRuleAgent. The rollout stops at terminal or ``horizon``
+    decisions and then uses ``material_judgment`` as a cutoff value. This is a
+    MAP-determinization rollout, not a belief-aware rollout or equilibrium
+    solver; one reconstructed world can be wrong.
+    """
+    def __init__(self, horizon: int = 64, evaluator: str = "material_judgment"):
+        if not isinstance(horizon, int) or horizon <= 0:
+            raise ValueError("horizon must be a positive integer")
+        if evaluator not in EVALUATORS:
+            raise ValueError("Unknown evaluator")
+        self.horizon = horizon
+        self.evaluator = evaluator
+        self.policy = FixedRuleAgent()
+        self.last_scores: list[dict[str, Any]] = []
+        self.last_rollout_decisions: list[int] = []
+
+    def _rollout(self, sim: Game, team: int) -> tuple[float, int]:
+        decisions = 0
+        while not sim.terminal and decisions < self.horizon:
+            seat = sim.current
+            obs = sim.observe(seat)
+            action = self.policy.choose_action(obs)
+            if action not in obs["legal_actions"]:
+                raise RuntimeError("FixedRuleAgent returned an illegal rollout action")
+            sim.step(action, return_obs=False)
+            decisions += 1
+        return evaluate_state(sim, team, self.evaluator), decisions
+
+    def choose_action(self, obs: dict[str, Any]) -> dict[str, Any]:
+        if obs["terminal"] or obs["current_player"] != obs["viewer"]:
+            raise ValueError("Need the current player's nonterminal observation")
+        actions = obs["legal_actions"]
+        if not actions:
+            raise ValueError("No legal actions")
+        self.last_scores = []
+        self.last_rollout_decisions = []
+        if len(actions) == 1:
+            return actions[0]
+
+        world = map_world_from_observation(obs)
+        scores = []
+        for index, action in enumerate(actions):
+            branch = world.clone(include_log=False)
+            branch.step(action, return_obs=False)
+            score, decisions = self._rollout(branch, obs["team"])
+            scores.append(score)
+            self.last_rollout_decisions.append(decisions)
+        self.last_scores = [
+            {"action": deepcopy(action), "value": score,
+             "rollout_decisions": decisions}
+            for action, score, decisions in zip(actions, scores, self.last_rollout_decisions)
+        ]
+        return actions[max(range(len(actions)), key=lambda i: (scores[i], -i))]
+
+
+class MAPMinimaxAgent(BeliefSearchAgent):
+    """Depth-limited team minimax in one exact joint-MAP determinization."""
+    def choose_action(self, obs: dict[str, Any]) -> dict[str, Any]:
+        if obs["current_player"] != obs["viewer"] or obs["terminal"]:
+            raise ValueError("Need the current player's nonterminal observation")
+        actions = obs["legal_actions"]
+        if not actions:
+            raise ValueError("No legal actions")
+        tick, cpu_tick = time.perf_counter(), time.process_time()
+        stats = SearchStats(root_actions=len(actions), worlds=1)
+        self.last_stats, self.last_scores = stats, []
+        if len(actions) == 1:
+            stats.elapsed_seconds = time.perf_counter() - tick
+            stats.cpu_seconds = time.process_time() - cpu_tick
+            return actions[0]
+        world = map_world_from_observation(obs)
+        totals = []
+        for action in actions:
+            child = world.clone(include_log=False)
+            child.step(action, return_obs=False)
+            child.log.clear()
+            stats.edges += 1
+            value = self._minimax(child, self.depth - 1, obs["team"],
+                                  -math.inf, math.inf, stats)
+            totals.append(value)
+        self.last_scores = [{"action": deepcopy(action), "value": value}
+                            for action, value in zip(actions, totals)]
+        stats.elapsed_seconds = time.perf_counter() - tick
+        stats.cpu_seconds = time.process_time() - cpu_tick
+        return actions[max(range(len(actions)), key=lambda i: (totals[i], -i))]

@@ -23,6 +23,22 @@ class Actor(nn.Module):
         return logits.masked_fill(~mask, torch.finfo(logits.dtype).min)
 
 
+def training_actor(hidden, feature_version):
+    """Match v3 initialization and RNG for the v4 target-context ablation."""
+    if feature_version != 4:
+        return Actor(hidden, feature_version)
+    baseline = Actor(hidden, 3)
+    with torch.random.fork_rng(devices=[]):
+        extended = Actor(hidden, feature_version)
+    weights = baseline.state_dict()
+    key = 'scorer.0.weight'
+    padded = torch.zeros_like(extended.scorer[0].weight)
+    padded[:, :weights[key].shape[1]] = weights[key]
+    weights[key] = padded
+    extended.load_state_dict(weights)
+    return extended
+
+
 class Critic(nn.Module):
     def __init__(self, hidden=128, feature_version=1):
         super().__init__()

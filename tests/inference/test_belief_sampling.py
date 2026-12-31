@@ -1,5 +1,8 @@
+import math
 import unittest
-from sgs2v2.inference.belief_sampling import sample_hidden_hands, estimate_event_probability
+from sgs2v2.inference.belief_sampling import (
+    map_hidden_hands, sample_hidden_hands, estimate_event_probability,
+)
 
 
 class BeliefSamplingTests(unittest.TestCase):
@@ -35,6 +38,49 @@ class BeliefSamplingTests(unittest.TestCase):
         # multiplying the two 0.5 marginals as if independent would be wrong.
         self.assertEqual(both["probability"], 0.0)
         self.assertAlmostEqual(either["probability"], 1.0)
+
+    def test_exact_map_is_a_valid_joint_mode_and_respects_known_cards(self):
+        pool = {"a": 3, "b": 2, "c": 1}
+        sizes = {1: 2, 2: 1}
+        known = {1: {"c": 1}}
+        result = map_hidden_hands(pool, sizes, known)
+        self.assertEqual(sum(result[1].values()), 2)
+        self.assertEqual(sum(result[2].values()), 1)
+        self.assertEqual(result[1].get("c"), 1)
+        for card in pool:
+            self.assertLessEqual(sum(hand.get(card, 0) for hand in result.values()), pool[card])
+
+        # Exhaustively verify the returned count allocation has maximum
+        # posterior mass for this small exchangeable-card problem.
+        residual = {"a": 3, "b": 2}
+        candidates = []
+        for a1 in range(3):
+            for b1 in range(3):
+                if a1 + b1 != 1:
+                    continue
+                for a2 in range(4):
+                    for b2 in range(3):
+                        if a2 + b2 != 1:
+                            continue
+                        if a1 + a2 > residual["a"] or b1 + b2 > residual["b"]:
+                            continue
+                        deck_a, deck_b = 3-a1-a2, 2-b1-b2
+                        log_mass = -(math.lgamma(a1+1)+math.lgamma(a2+1)+math.lgamma(deck_a+1)
+                                     + math.lgamma(b1+1)+math.lgamma(b2+1)+math.lgamma(deck_b+1))
+                        candidates.append(log_mass)
+        selected = result[1].get("a", 0), result[2].get("a", 0)
+        b1 = result[1].get("b", 0); b2 = result[2].get("b", 0)
+        selected_mass = -(math.lgamma(selected[0]+1)+math.lgamma(selected[1]+1)
+                          +math.lgamma(3-selected[0]-selected[1]+1)
+                          +math.lgamma(b1+1)+math.lgamma(b2+1)
+                          +math.lgamma(2-b1-b2+1))
+        self.assertAlmostEqual(selected_mass, max(candidates))
+
+    def test_map_is_deterministic_and_rejects_inconsistent_constraints(self):
+        args = ({"dodge": 2, "kill": 2}, {1: 1, 2: 1}, {1: {"dodge": 1}})
+        self.assertEqual(map_hidden_hands(*args), map_hidden_hands(*args))
+        with self.assertRaises(ValueError):
+            map_hidden_hands({"dodge": 1}, {1: 1}, {1: {"kill": 1}})
 
     def test_event_estimator_bounds_and_counts(self):
         samples = [{1: {"dodge": 1}}, {1: {"kill": 1}}]

@@ -29,6 +29,7 @@ import time
 from sgs2v2.engine import Game
 from sgs2v2.agents.baselines.fixed import FixedRuleAgent
 from sgs2v2.agents.mcts.agent import InformationSetMCTSAgent
+from sgs2v2.agents.mcts.enhanced import EnhancedInformationSetMCTSAgent
 from sgs2v2.agents.mcts.guided import RuleGuidedInformationSetMCTSAgent
 from sgs2v2.agents.probability.structured_fixed import (
     StructuralParams,
@@ -61,6 +62,25 @@ VARIANTS = {
         "root_prior_strength": 0.0,
     },
 }
+FOCUSED_VARIANTS = {
+    **VARIANTS,
+    "enhanced": {
+        "class": "EnhancedInformationSetMCTSAgent",
+        "continuation": "fixed_rule_fast",
+        "evaluator": "material_judgment",
+        "root_prior_strength": 1.0,
+        "deductive": True,
+        "prior_ordered_expansion": True,
+    },
+}
+CONTRASTS = (
+    ("rule_material", "random_material"),
+    ("prior_rule_material", "random_material"),
+    ("rule_tactical", "random_material"),
+    ("rule_tactical", "rule_material"),
+    ("prior_rule_material", "rule_material"),
+    ("enhanced", "prior_rule_material"),
+)
 OPPONENTS = ("fixed", "probability")
 DEFAULT_BUDGETS = (1024, 4096, 16384)
 
@@ -94,14 +114,16 @@ def policy_seed(seed: int, name: str, seat: int):
     return int.from_bytes(hashlib.sha256(raw).digest()[:8], "little")
 
 
-def make_candidate(name: str, budget: int, seed: int):
-    config = VARIANTS[name]
-    cls = (InformationSetMCTSAgent
-           if config["class"] == "InformationSetMCTSAgent"
-           else RuleGuidedInformationSetMCTSAgent)
-    return cls(budget=budget, horizon=128, seed=seed,
+def make_candidate(name: str, budget: int, seed: int, horizon: int = 128):
+    config = FOCUSED_VARIANTS[name]
+    cls = {"InformationSetMCTSAgent": InformationSetMCTSAgent,
+           "RuleGuidedInformationSetMCTSAgent": RuleGuidedInformationSetMCTSAgent,
+           "EnhancedInformationSetMCTSAgent": EnhancedInformationSetMCTSAgent}[config["class"]]
+    options = {key: config[key] for key in ("deductive", "prior_ordered_expansion")
+               if key in config}
+    return cls(budget=budget, horizon=horizon, seed=seed,
                evaluator=config["evaluator"],
-               root_prior_strength=config.get("root_prior_strength", 0.0))
+               root_prior_strength=config.get("root_prior_strength", 0.0), **options)
 
 
 def make_opponent(name: str, seed: int):
@@ -128,7 +150,7 @@ def play_game(group: dict, seed: int, candidate_team: int):
     for seat, player in enumerate(game.players):
         if player["team"] == candidate_team:
             agents[seat] = make_candidate(
-                variant, budget, policy_seed(seed, "mcts_shared", seat)
+                variant, budget, policy_seed(seed, "mcts_shared", seat), group.get("horizon", 128)
             )
         else:
             agents[seat] = make_opponent(
@@ -233,8 +255,10 @@ def audit_pair(value, group, seed):
     if [row.get("candidate_team") for row in rows] != [0, 1]:
         raise ValueError("pair must contain both swapped team assignments")
     for row in rows:
-        if row.get("result") not in ("win", "loss", "draw"):
-            raise ValueError("invalid result")
+        scores = {"win": 1.0, "loss": 0.0, "draw": 0.5}
+        if (row.get("seed") != seed or row.get("result") not in scores
+                or row.get("score") != scores[row["result"]]):
+            raise ValueError("invalid game seed or result/score")
         checks = row.get("checks", {})
         if not all(checks.get(name) is True for name in (
                 "legal_actions", "card_conservation", "private_observation_boundary",
@@ -248,15 +272,16 @@ def audit_pair(value, group, seed):
             raise ValueError("simulation accounting mismatch")
 
 
-def groups(budgets):
+def groups(budgets, variants=VARIANTS, horizon=128):
     return [
         {
             "id": f"{variant}_b{budget}_vs_{opponent}",
             "variant": variant,
             "budget": budget,
             "opponent": opponent,
+            "horizon": horizon,
         }
-        for variant in VARIANTS
+        for variant in variants
         for budget in budgets
         for opponent in OPPONENTS
     ]
@@ -296,10 +321,11 @@ def summarize(records, plan, complete):
             "losses": counts["loss"],
             "win_rate": counts["win"] / len(rows) if rows else None,
             "score_rate": sum(row["score"] for row in rows) / len(rows) if rows else None,
-            "paired_win_bootstrap95": bootstrap(win_blocks, stable_seed(group["id"])),
+            "paired_win_bootstrap95": (bootstrap(win_blocks, stable_seed(group["id"]))
+                                       if complete else [None, None]),
             "paired_score_bootstrap95": bootstrap(
                 pair_scores, stable_seed(group["id"] + ":score")
-            ),
+            ) if complete else [None, None],
             "average_turns": sum(row["turns"] for row in rows) / len(rows) if rows else None,
             "candidate_ms_per_decision": (
                 1000 * sum(row["candidate_seconds"] for row in rows)
@@ -311,59 +337,28 @@ def summarize(records, plan, complete):
             ),
         })
     paired_differences = []
+    ids = {(g["variant"], g["budget"], g["opponent"]): g["id"] for g in plan}
+    blocks = {gid: {} for gid in ids.values()}
+    for record in records:
+        blocks[record["group"]][record["seed"]] = sum(row["score"] for row in record["rows"]) / 2
     for budget in sorted({row["budget"] for row in plan}):
         for opponent in OPPONENTS:
-            for candidate in ("rule_material", "prior_rule_material", "rule_tactical"):
-                reference = "random_material"
-                ref_id = f"{reference}_b{budget}_vs_{opponent}"
-                cand_id = f"{candidate}_b{budget}_vs_{opponent}"
-                ref_blocks = {r["seed"]: sum(x["score"] for x in r["rows"]) / 2
-                              for r in records if r["group"] == ref_id}
-                cand_blocks = {r["seed"]: sum(x["score"] for x in r["rows"]) / 2
-                               for r in records if r["group"] == cand_id}
-                common = sorted(set(ref_blocks) & set(cand_blocks))
+            for candidate, reference in CONTRASTS:
+                cand_id = ids.get((candidate, budget, opponent))
+                ref_id = ids.get((reference, budget, opponent))
+                if cand_id is None or ref_id is None:
+                    continue
+                cand_blocks, ref_blocks = blocks[cand_id], blocks[ref_id]
+                common = sorted(cand_blocks.keys() & ref_blocks.keys())
                 deltas = [cand_blocks[seed] - ref_blocks[seed] for seed in common]
                 paired_differences.append({
                     "contrast": f"{candidate} - {reference}, budget={budget}, opponent={opponent}",
                     "seed_pairs": len(common),
                     "mean_score_difference": sum(deltas) / len(deltas) if deltas else None,
                     "paired_bootstrap95": bootstrap(
-                        deltas,
-                        stable_seed(f"{candidate}:{reference}:{budget}:{opponent}"),
-                    ),
+                        deltas, stable_seed(f"{candidate}:{reference}:{budget}:{opponent}"),
+                    ) if complete else [None, None],
                 })
-            ref_id = f"rule_material_b{budget}_vs_{opponent}"
-            cand_id = f"rule_tactical_b{budget}_vs_{opponent}"
-            ref_blocks = {r["seed"]: sum(x["score"] for x in r["rows"]) / 2
-                          for r in records if r["group"] == ref_id}
-            cand_blocks = {r["seed"]: sum(x["score"] for x in r["rows"]) / 2
-                           for r in records if r["group"] == cand_id}
-            common = sorted(set(ref_blocks) & set(cand_blocks))
-            deltas = [cand_blocks[seed] - ref_blocks[seed] for seed in common]
-            paired_differences.append({
-                "contrast": f"rule_tactical - rule_material, budget={budget}, opponent={opponent}",
-                "seed_pairs": len(common),
-                "mean_score_difference": sum(deltas) / len(deltas) if deltas else None,
-                "paired_bootstrap95": bootstrap(
-                    deltas,
-                    stable_seed(f"rule_tactical:rule_material:{budget}:{opponent}"),
-                ),
-            })
-            prior_id = f"prior_rule_material_b{budget}_vs_{opponent}"
-            prior_blocks = {r["seed"]: sum(x["score"] for x in r["rows"]) / 2
-                            for r in records if r["group"] == prior_id}
-            prior_common = sorted(set(ref_blocks) & set(prior_blocks))
-            prior_deltas = [prior_blocks[seed] - ref_blocks[seed] for seed in prior_common]
-            paired_differences.append({
-                "contrast": f"prior_rule_material - rule_material, budget={budget}, opponent={opponent}",
-                "seed_pairs": len(prior_common),
-                "mean_score_difference": (sum(prior_deltas) / len(prior_deltas)
-                                          if prior_deltas else None),
-                "paired_bootstrap95": bootstrap(
-                    prior_deltas,
-                    stable_seed(f"prior_rule_material:rule_material:{budget}:{opponent}"),
-                ),
-            })
     return {
         "status": "complete" if complete else "running",
         "ruleset": "v0.3",
@@ -377,8 +372,8 @@ def write_report(out: Path, summary: dict):
     lines = [
         "# v0.3 MCTS optimization study",
         "",
-        "The four variants use the same posterior sampling, horizon, engine-step budgets and opponent population.",
-        "Continuation, root action prior and nonterminal leaf evaluator are separately controlled.",
+        "Variants share the horizon, engine-step budgets, seeds, and opponent definitions.",
+        "Enhanced vs prior-rule is a comparison of complete policies, not a single-factor ablation.",
         "Each listed result contains paired games with candidate teams swapped.",
         "",
         "| Variant / budget / opponent | Games | Win rate | Score rate | ms / decision | Max tree depth |",
@@ -405,7 +400,8 @@ def write_report(out: Path, summary: dict):
             lines.append(
                 f"| {row['contrast']} | {row['seed_pairs']} | "
                 f"{row['mean_score_difference']:+.1%} | "
-                f"{interval[0]:+.1%} to {interval[1]:+.1%} |"
+                + (f"{interval[0]:+.1%} to {interval[1]:+.1%} |"
+                   if interval[0] is not None else "pending |")
             )
     lines += [
         "",
@@ -413,6 +409,8 @@ def write_report(out: Path, summary: dict):
         "`rule_material` changes only the tree-external continuation to the existing state-only fixed rule.",
         "`prior_rule_material` adds a root prior from the existing fixed-rule scorer.",
         "`rule_tactical` uses the existing tactical positional evaluator at nonterminal cutoffs.",
+        "`enhanced` combines deductive beliefs, a blended root prior with ordered expansion, "
+        "fast fixed-rule continuation, and a judgment-aware cutoff evaluator.",
         "The prior is applied only at the root using the root player's observation; deeper nodes have no private-information prior.",
         "No test-set model or parameter selection is performed by this runner.",
     ]
@@ -432,6 +430,7 @@ def write_report(out: Path, summary: dict):
         "rule_material": "#d07a28",
         "prior_rule_material": "#b64d59",
         "rule_tactical": "#39876a",
+        "enhanced": "#6956a6",
     }
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
     for axis, opponent in zip(axes, OPPONENTS):
@@ -440,9 +439,12 @@ def write_report(out: Path, summary: dict):
             ("rule_material", "Rule rollout"),
             ("prior_rule_material", "Rule rollout + root prior"),
             ("rule_tactical", "Rule rollout + tactical leaf"),
+            ("enhanced", "Enhanced ISMCTS"),
         ):
             rows = [r for r in summary["groups"]
                     if r["opponent"] == opponent and r["variant"] == variant]
+            if not rows:
+                continue
             rows.sort(key=lambda r: r["budget"])
             x = [r["budget"] for r in rows]
             y = [r["score_rate"] for r in rows]
@@ -473,25 +475,43 @@ def main():
     parser.add_argument("--seed", type=int, default=122200000)
     parser.add_argument("--budgets", type=int, nargs="+", default=list(DEFAULT_BUDGETS))
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--horizon", type=int, default=128)
+    parser.add_argument("--variants", nargs="+", choices=tuple(FOCUSED_VARIANTS),
+                        default=list(VARIANTS))
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    if min(args.pairs, args.seed, args.workers, *args.budgets) <= 0:
-        parser.error("pairs, seed, workers and budgets must be positive")
+    if min(args.pairs, args.seed, args.workers, args.horizon, *args.budgets) <= 0:
+        parser.error("pairs, seed, workers, horizon, and budgets must be positive")
     if len(set(args.budgets)) != len(args.budgets):
         parser.error("budgets must be unique")
 
-    root = Path(__file__).resolve().parents[2]
+    if len(set(args.variants)) != len(args.variants):
+        parser.error("variants must be unique")
     out = args.out.resolve()
-    plan = groups(args.budgets)
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / ".run.lock").open("a+b") as lock:
+        lock.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        run(args, out)
+
+
+def run(args, out):
+    root = Path(__file__).resolve().parents[2]
+    plan = groups(args.budgets, args.variants, args.horizon)
     config = {
         "ruleset": "v0.3",
         "pairs": args.pairs,
         "seed": args.seed,
         "budgets": args.budgets,
         "workers": args.workers,
-        "variants": VARIANTS,
+        "variants": {name: FOCUSED_VARIANTS[name] for name in args.variants},
         "opponents": list(OPPONENTS),
-        "horizon": 128,
+        "horizon": args.horizon,
         "probability_opponent": "selected v0.3 structure_111, 32 posterior physical samples",
         "selection": "predeclared; no tuning on completed games",
         "source_sha256": source_hashes(root),
@@ -505,7 +525,7 @@ def main():
     elif args.resume:
         raise ValueError("--resume requires an existing matching manifest")
     else:
-        if out.exists() and any(out.iterdir()):
+        if any(path.name != ".run.lock" for path in out.iterdir()):
             raise ValueError("Output directory is nonempty")
         atomic_json(manifest, config)
 
@@ -544,6 +564,7 @@ def main():
 
     checkpoint("running")
     try:
+        random.Random(args.seed ^ 0x4D435453).shuffle(jobs)
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             futures = {pool.submit(play_pair, job): job for job in jobs}
             for future in as_completed(futures):

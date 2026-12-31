@@ -5,6 +5,8 @@ undealt deck slots. Exact known cards are fixed to their known holders first.
 """
 from __future__ import annotations
 from collections import Counter
+from functools import lru_cache
+import math
 import random
 from typing import Mapping
 
@@ -62,6 +64,89 @@ def sample_hidden_hands(
             allocation[seat].update(take)
         result.append({seat: dict(allocation[seat]) for seat in seats})
     return result
+
+
+def map_hidden_hands(
+    unseen_counts: Mapping[str, int],
+    hand_sizes: Mapping[int, int],
+    known_by_seat: Mapping[int, Mapping[str, int]],
+) -> dict[int, dict[str, int]]:
+    """Return an exact joint MAP hand-count allocation under this module's prior.
+
+    The prior is the same exchangeable-card model used by
+    :func:`sample_hidden_hands`: after fixed known cards are removed, unseen
+    physical cards are uniformly permuted among labelled hidden-hand slots and
+    the undealt deck.  The MAP is over *card-kind counts* in each hand, not over
+    physical-card identities.  Ties are resolved deterministically by input
+    card/seat order.
+
+    This computes one coherent joint allocation (and therefore preserves hand
+    sizes and card conservation); it does not independently maximize marginal
+    probabilities for each card kind.
+    """
+    pool = Counter(unseen_counts)
+    if any(type(n) is not int or n < 0 for n in pool.values()):
+        raise ValueError("unseen card counts must be non-negative integers")
+    if not hand_sizes or any(type(n) is not int or n < 0 for n in hand_sizes.values()):
+        raise ValueError("hand_sizes must contain non-negative integers")
+    if any(seat not in hand_sizes for seat in known_by_seat):
+        raise ValueError("known cards refer to a seat without a hidden hand")
+    seats = tuple(hand_sizes)
+    known = {seat: Counter(known_by_seat.get(seat, {})) for seat in seats}
+    remaining_slots = []
+    for seat in seats:
+        if any(type(n) is not int or n < 0 for n in known[seat].values()):
+            raise ValueError("known card counts must be non-negative integers")
+        pool.subtract(known[seat])
+        remaining = hand_sizes[seat] - sum(known[seat].values())
+        if remaining < 0:
+            raise ValueError(f"known cards exceed seat {seat}'s hand size")
+        remaining_slots.append(remaining)
+    if any(n < 0 for n in pool.values()):
+        raise ValueError("known cards exceed unseen card counts")
+
+    card_types = tuple(card for card in pool if pool[card] > 0)
+    counts = tuple(pool[card] for card in card_types)
+    if sum(remaining_slots) > sum(counts):
+        raise ValueError("hidden hand slots exceed residual unseen pool")
+
+    def allocations(total: int, caps: tuple[int, ...]):
+        current = [0] * len(caps)
+        def visit(index: int, left: int):
+            if index == len(caps):
+                yield tuple(current)
+                return
+            for amount in range(min(caps[index], left) + 1):
+                current[index] = amount
+                yield from visit(index + 1, left - amount)
+        yield from visit(0, total)
+
+    log_factorial = tuple(math.lgamma(i + 1) for i in range(max(counts, default=0) + 1))
+
+    @lru_cache(maxsize=None)
+    def solve(index: int, slots: tuple[int, ...]):
+        if index == len(card_types):
+            return (0.0, ()) if not any(slots) else (-math.inf, ())
+        count = counts[index]
+        best_score, best_choice = -math.inf, None
+        for choice in allocations(count, slots):
+            used = sum(choice)
+            next_slots = tuple(slots[i] - choice[i] for i in range(len(slots)))
+            tail_score, tail_choices = solve(index + 1, next_slots)
+            # The omitted multinomial constants are identical for every
+            # allocation. Remaining copies of this kind belong to the deck.
+            score = tail_score - sum(log_factorial[n] for n in choice) - log_factorial[count - used]
+            if score > best_score + 1e-12:
+                best_score, best_choice = score, (choice,) + tail_choices
+        return best_score, best_choice or ()
+
+    _, choices = solve(0, tuple(remaining_slots))
+    result = {seat: Counter(known[seat]) for seat in seats}
+    for card, choice in zip(card_types, choices):
+        for seat, amount in zip(seats, choice):
+            if amount:
+                result[seat][card] += amount
+    return {seat: dict(cards) for seat, cards in result.items()}
 
 
 def estimate_event_probability(

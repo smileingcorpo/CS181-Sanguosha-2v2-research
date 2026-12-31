@@ -1,4 +1,5 @@
 from copy import deepcopy
+import random
 import unittest
 import numpy as np
 from sgs2v2.engine import Game
@@ -29,6 +30,44 @@ class V03LearningTests(unittest.TestCase):
         a=codec.encode_action({'type':'equip','slot':'weapon'})
         b=codec.encode_action({'type':'equip','slot':'defensive_horse'})
         self.assertFalse(np.array_equal(a,b))
+    def test_public_target_context_is_aligned_and_ignores_hidden_cards(self):
+        from sgs2v2.agents.mappo.features import ruleset_for_version
+        base = codec_for_ruleset('v0.3')
+        context = codec_for_ruleset('v0.3', 4)
+        self.assertEqual(ruleset_for_version(4), 'v0.3')
+        with self.assertRaises(ValueError):
+            codec_for_ruleset('v0.2', 4)
+        game = setup_game({0:['duel'],1:['kill'],2:['dodge']}, hp={1:1,2:3}, judgments={1:['indulgence']})
+        obs = game.observe(0)
+        encoded = context.encode_actions(obs)
+        np.testing.assert_array_equal(encoded[:, :base.ACTION_DIM], base.encode_actions(obs))
+        rows = {a['target']: encoded[i, base.ACTION_DIM:] for i,a in enumerate(obs['legal_actions']) if a['type']=='use_duel'}
+        self.assertEqual(set(rows), {1,2})
+        np.testing.assert_array_equal(rows[1][:6], [1.,0.,1.,.25,1./16,1./4])
+        np.testing.assert_array_equal(rows[2][:6], [1.,0.,1.,.75,1./16,2./4])
+        np.testing.assert_array_equal(rows[1][-3:], [1.,0.,0.])
+        end = obs['legal_actions'].index({'type':'end_play'})
+        self.assertFalse(encoded[end, base.ACTION_DIM:].any())
+        game.players[1]['hand'], game.players[2]['hand'] = game.players[2]['hand'], game.players[1]['hand']
+        np.testing.assert_array_equal(encoded, context.encode_actions(game.observe(0)))
+
+    def test_target_actor_starts_with_same_policy_and_rng(self):
+        import torch
+        from sgs2v2.agents.mappo.networks import distribution, training_actor
+        obs = setup_game({0:['duel']}).observe(0)
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(19)
+            actor = training_actor(16, 3)
+            expected_rng = torch.get_rng_state()
+            torch.manual_seed(19)
+            variant = training_actor(16, 4)
+            torch.testing.assert_close(torch.get_rng_state(), expected_rng)
+        base, context = codec_for_ruleset('v0.3'), codec_for_ruleset('v0.3', 4)
+        local = [base.encode_observation(obs)]
+        a = distribution(actor, local, [base.encode_actions(obs)])
+        b = distribution(variant, local, [context.encode_actions(obs)])
+        torch.testing.assert_close(a.probs, b.probs)
+
     def test_random_v03_game_encodes_every_legal_action(self):
         game=Game(891,ruleset='v0.3');codec=codec_for_ruleset('v0.3');seen=set()
         while not game.terminal:
@@ -36,6 +75,31 @@ class V03LearningTests(unittest.TestCase):
             seen.update(a['type'] for a in obs['legal_actions'])
             game.step(game.policy_rng.choice(obs['legal_actions']))
         self.assertTrue({'use_indulgence','use_supply_shortage','use_lightning'} <= seen)
+    def test_mappo_opponent_pool_is_seeded_and_uses_observation_only_policies(self):
+        first = Collector(442, n_envs=8, critic_mode='centralized', opponent='pool', ruleset='v0.3')
+        second = Collector(442, n_envs=8, critic_mode='centralized', opponent='pool', ruleset='v0.3')
+        self.assertEqual(first.env_opponent_labels, second.env_opponent_labels)
+        self.assertTrue(set(first.env_opponent_labels) <= {'fixed','balanced','aggressive'})
+        self.assertEqual({name for name,_ in first.opponent_pool}, {'fixed','balanced','aggressive'})
+        rng=random.Random(442 ^ 0x51A6E)
+        self.assertEqual(first.env_opponent_labels,[rng.choice(first.opponent_pool)[0] for _ in range(8)])
+        for i, (label, agent) in enumerate(zip(first.env_opponent_labels, first.env_opponents)):
+            game=first.games[i]
+            self.assertEqual(game.players[game.current]['team'], first.teams[i])
+            obs=game.observe(game.current)
+            self.assertIn(agent.choose_action(obs), obs['legal_actions'])
+            self.assertIn(label, {'fixed','balanced','aggressive'})
+        restored = deepcopy(first)
+        for i in range(8):
+            first.reset(i)
+            restored.reset(i)
+            self.assertEqual(first.env_opponent_labels[i], restored.env_opponent_labels[i])
+        import torch
+        torch.set_num_threads(1)
+        first.collect(Actor(8,3),Critic(8,3),64)
+        self.assertGreater(first.completed_games,0)
+        self.assertEqual(sum(first.opponent_game_counts.values()),first.completed_games)
+
     def test_both_learners_collect_and_update_v03(self):
         import torch
         from argparse import Namespace

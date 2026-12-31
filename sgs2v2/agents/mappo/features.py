@@ -92,10 +92,28 @@ def codec_for_version(version=1):
     if version == 3:
         from . import features_v3
         return features_v3
+    if version == 4:
+        from . import features_target
+        return features_target
     raise ValueError(f'Unsupported feature version: {version}')
 
 
-def codec_for_ruleset(ruleset='v0.1'):
-    if ruleset not in ('v0.1', 'v0.2', 'v0.3'):
+_DEFAULT_CODEC = {'v0.1': 1, 'v0.2': 2, 'v0.3': 3}
+
+
+def ruleset_for_version(version):
+    if version == 4:
+        return 'v0.3'
+    for ruleset, default in _DEFAULT_CODEC.items():
+        if default == version:
+            return ruleset
+    raise ValueError(f'Unsupported feature version: {version}')
+
+
+def codec_for_ruleset(ruleset='v0.1', feature_version=None):
+    if ruleset not in _DEFAULT_CODEC:
         raise ValueError(f'Unknown ruleset: {ruleset}')
-    return codec_for_version({'v0.1': 1, 'v0.2': 2, 'v0.3': 3}[ruleset])
+    version = _DEFAULT_CODEC[ruleset] if feature_version is None else feature_version
+    if ruleset_for_version(version) != ruleset:
+        raise ValueError('Feature version/ruleset mismatch')
+    return codec_for_version(version)

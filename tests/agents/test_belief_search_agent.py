@@ -6,7 +6,10 @@ import unittest
 from unittest.mock import patch
 
 from sgs2v2.inference.belief_sampling import sample_hidden_hands
-from sgs2v2.agents.search.agent import BeliefSearchAgent, SearchStats, complete_observation, evaluate_state
+from sgs2v2.agents.search.agent import (
+    BeliefSearchAgent, MAPFixedRuleAgent, MAPMinimaxAgent, MAPRuleAgent, SearchStats,
+    complete_observation, evaluate_state, map_world_from_observation,
+)
 from sgs2v2.engine import Game
 from sgs2v2.agents.probability.agent import visible_unseen_counts
 from sgs2v2.inference.private_card_knowledge import known_cards_by_seat
@@ -112,6 +115,42 @@ class BeliefSearchTests(unittest.TestCase):
                     self.assertEqual(branch.card_conservation(), game.card_conservation())
                 game.step(game.policy_rng.choice(game.legal_actions()))
         self.assertTrue({"play", "discard", "respond_dodge"}.issubset(phases))
+
+    def test_map_agents_are_legal_reproducible_and_observation_only(self):
+        game = Game(410, ruleset="v0.3")
+        obs = game.observe(game.current)
+        inferred = map_world_from_observation(obs)
+        self.assertEqual(inferred.card_conservation(), game.card_conservation())
+        for agent_factory in (MAPRuleAgent,
+                              lambda: MAPFixedRuleAgent(horizon=12),
+                              lambda: MAPMinimaxAgent(depth=2, evaluator="material_judgment")):
+            first, second = agent_factory(), agent_factory()
+            action = first.choose_action(obs)
+            self.assertIn(action, obs["legal_actions"])
+            self.assertEqual(action, second.choose_action(deepcopy(obs)))
+            self.assertEqual(first.last_scores, second.last_scores)
+            if isinstance(first, MAPFixedRuleAgent):
+                self.assertEqual(len(first.last_rollout_decisions), len(obs["legal_actions"]))
+                self.assertTrue(all(1 <= n <= first.horizon for n in first.last_rollout_decisions))
+        # Reassign hidden cards without changing the observer's information.
+        if game.players[1]["hand"] and game.deck:
+            game.players[1]["hand"][0], game.deck[0] = game.deck[0], game.players[1]["hand"][0]
+            self.assertEqual(obs, game.observe(game.current))
+            a = MAPRuleAgent(); b = MAPRuleAgent()
+            self.assertEqual(a.choose_action(obs), b.choose_action(game.observe(game.current)))
+            self.assertEqual(a.last_scores, b.last_scores)
+            a = MAPFixedRuleAgent(horizon=12); b = MAPFixedRuleAgent(horizon=12)
+            self.assertEqual(a.choose_action(obs), b.choose_action(game.observe(game.current)))
+            self.assertEqual(a.last_scores, b.last_scores)
+
+    def test_map_fixed_rollout_validates_horizon_and_uses_legal_root_action(self):
+        with self.assertRaises(ValueError):
+            MAPFixedRuleAgent(horizon=0)
+        game = Game(410, ruleset="v0.3")
+        obs = game.observe(game.current)
+        agent = MAPFixedRuleAgent(horizon=4)
+        self.assertIn(agent.choose_action(obs), obs["legal_actions"])
+        self.assertTrue(all(row["rollout_decisions"] <= 4 for row in agent.last_scores))
 
     def test_value_sign_terminal_and_nonterminal_bounds(self):
         game = Game(19)
