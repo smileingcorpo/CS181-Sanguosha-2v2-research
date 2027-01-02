@@ -1,0 +1,251 @@
+{
+  "suites": {
+    "fast": {
+      "config": {
+        "seed": 120400000,
+        "pairs": 501,
+        "ruleset": "v0.3",
+        "opponent": "strategy_public",
+        "swap_teams": true,
+        "candidates": [
+          "old_fixed",
+          "strategy_map",
+          "strategy_marginal",
+          "mappo_c011_validation",
+          "mappo_minibatch512_terminal",
+          "vdma"
+        ],
+        "checkpoints": {
+          "mappo_c011_validation": [
+            {
+              "path": "generated_data/v03_mappo_fixed_combinations/training/confirm/c011/seed_91/actor_best_validation.pt",
+              "sha256": "952c0fc9941ddc4dbcb7feb75eb28a61da68ce34a949a055ccd8977ebbac6211",
+              "training_seed": 91,
+              "steps": 2000896
+            },
+            {
+              "path": "generated_data/v03_mappo_fixed_combinations/training/confirm/c011/seed_92/actor_best_validation.pt",
+              "sha256": "8e4f05dc4d7f6e3cbf7b14addf2eb51497e8599dc24312d4ce65746029e27e8c",
+              "training_seed": 92,
+              "steps": 2200576
+            },
+            {
+              "path": "generated_data/v03_mappo_fixed_combinations/training/confirm/c011/seed_93/actor_best_validation.pt",
+              "sha256": "d66816b4ff427221cba60db96b9c05e726489e67dbe7da907969bd50ffcbd4b7",
+              "training_seed": 93,
+              "steps": 2400256
+            }
+          ],
+          "mappo_minibatch512_terminal": [
+            {
+              "path": "generated_data/v03_mappo_fixed_wide/training/confirm/larger_minibatch/seed_81/actor_latest.pt",
+              "sha256": "853fc38f1d286810425212626436fd3cc8c51d80caccb974ee120da85940c755",
+              "training_seed": 81,
+              "steps": 3000320
+            },
+            {
+              "path": "generated_data/v03_mappo_fixed_wide/training/confirm/larger_minibatch/seed_82/actor_latest.pt",
+              "sha256": "24f5462d4d7da5d5d627ed211692c2d04fcdcf5d23c7199bc0a5f73b343e8ce6",
+              "training_seed": 82,
+              "steps": 3000320
+            },
+            {
+              "path": "generated_data/v03_mappo_fixed_wide/training/confirm/larger_minibatch/seed_83/actor_latest.pt",
+              "sha256": "f3b5d2b42f3ccf00c58cde55102c3606e9669a7f7f1a051996371a3e7bd025a5",
+              "training_seed": 83,
+              "steps": 3000320
+            }
+          ],
+          "vdma": [
+            {
+              "path": "generated_data/repaired_v03_parallel_59af422/device_04_vdma/seed_11/actor_best.pt",
+              "sha256": "381a3e7a7b4d39e4508da2fe7b75bd2e74278687c47a74a2df19ebf818d93e9a",
+              "training_seed": 11,
+              "steps": 1000192,
+              "training_provenance": {
+                "selected_steps": 1000192,
+                "trained_steps": 1000192,
+                "training_opponent": "balanced",
+                "validation_seed": 106800000,
+                "actor_sha256": "381a3e7a7b4d39e4508da2fe7b75bd2e74278687c47a74a2df19ebf818d93e9a",
+                "metadata_sha256": {
+                  "config.json": "7c39dbdc87fdca9ee090b2bbd3739e1e5b59b7b01d1e431106f9a219cc8f851f",
+                  "best_validation.json": "05e90220505222137d073e7e899bfb4731bcd05ea98553b2e9ac5b78a343a039",
+                  "status.json": "0a37d9611d5d36f0beb7f162db9d0a71cd768086b957953aabc1ead701fca36c"
+                }
+              }
+            },
+            {
+              "path": "generated_data/repaired_v03_parallel_59af422/device_04_vdma/seed_22/actor_best.pt",
+              "sha256": "df2ab4e3e910213c894f459d1a3b5b3fa72e83e88729b4063c02cdacc76900e8",
+              "training_seed": 22,
+              "steps": 800000,
+              "training_provenance": {
+                "selected_steps": 800000,
+                "trained_steps": 1000192,
+                "training_opponent": "balanced",
+                "validation_seed": 106800000,
+                "actor_sha256": "df2ab4e3e910213c894f459d1a3b5b3fa72e83e88729b4063c02cdacc76900e8",
+                "metadata_sha256": {
+                  "config.json": "6431f9439d0ba71dea98a8f7b1df7ba43af3e004fe629d3cc9a88d7f8dbab8c9",
+                  "best_validation.json": "5655764badef9d1fd165989ce701443f072afe20175f9712a6bfc9b3e3334136",
+                  "status.json": "60fa12aefa96b364f3e2b82339c978be69b99f2544d7c44f2796e6848a5e9e87"
+                }
+              }
+            },
+            {
+              "path": "generated_data/repaired_v03_parallel_59af422/device_04_vdma/seed_33/actor_best.pt",
+              "sha256": "938586cb4876fe35a85bc21dfd82516ef679976d04ab0413906adc6190ed2998",
+              "training_seed": 33,
+              "steps": 700160,
+              "training_provenance": {
+                "selected_steps": 700160,
+                "trained_steps": 1000192,
+                "training_opponent": "balanced",
+                "validation_seed": 106800000,
+                "actor_sha256": "938586cb4876fe35a85bc21dfd82516ef679976d04ab0413906adc6190ed2998",
+                "metadata_sha256": {
+                  "config.json": "b4b830e315b58ea4a297288ae069f119af0d2daf66dfc45a14df6d0b62b450a8",
+                  "best_validation.json": "d57c0c30a1092f27b8b5e1c298df22bf5bcb78ae630f0de6f2cc2753bd2b3128",
+                  "status.json": "7b6144b7dfdbedd361328bb440a158503ad4cf986cf3c9aa1007a49b2bda1ac8"
+                }
+              }
+            }
+          ]
+        },
+        "checkpoint_assignment": "fixed rotation by seed offset; same model on the two sides",
+        "mcts_engine_step_budget": 4096,
+        "mcts_horizon": 24
+      },
+      "status": "complete",
+      "completed_games": 6012,
+      "target_games": 6012,
+      "elapsed_seconds_this_session": 458.63444049999816,
+      "summaries": {
+        "mappo_c011_validation_vs_strategy_public": {
+          "games": 1002,
+          "wins": 442,
+          "draws": 0,
+          "losses": 560,
+          "win_rate": 0.4411177644710579,
+          "score_rate": 0.4411177644710579,
+          "complete_seed_pairs": 501,
+          "paired_win_95_ci": [
+            0.41417165668662675,
+            0.469061876247505
+          ],
+          "seconds_per_candidate_decision": 0.0022029020927041925
+        },
+        "mappo_minibatch512_terminal_vs_strategy_public": {
+          "games": 1002,
+          "wins": 430,
+          "draws": 0,
+          "losses": 572,
+          "win_rate": 0.4291417165668663,
+          "score_rate": 0.4291417165668663,
+          "complete_seed_pairs": 501,
+          "paired_win_95_ci": [
+            0.40119760479041916,
+            0.45808383233532934
+          ],
+          "seconds_per_candidate_decision": 0.0022139214606998418
+        },
+        "old_fixed_vs_strategy_public": {
+          "games": 1002,
+          "wins": 373,
+          "draws": 0,
+          "losses": 629,
+          "win_rate": 0.3722554890219561,
+          "score_rate": 0.3722554890219561,
+          "complete_seed_pairs": 501,
+          "paired_win_95_ci": [
+            0.3473053892215569,
+            0.3972055888223553
+          ],
+          "seconds_per_candidate_decision": 3.859326574870836e-05
+        },
+        "strategy_map_vs_strategy_public": {
+          "games": 1002,
+          "wins": 496,
+          "draws": 0,
+          "losses": 506,
+          "win_rate": 0.49500998003992014,
+          "score_rate": 0.49500998003992014,
+          "complete_seed_pairs": 501,
+          "paired_win_95_ci": [
+            0.47704590818363274,
+            0.5129740518962076
+          ],
+          "seconds_per_candidate_decision": 0.0035856339409069066
+        },
+        "strategy_marginal_vs_strategy_public": {
+          "games": 1002,
+          "wins": 504,
+          "draws": 0,
+          "losses": 498,
+          "win_rate": 0.5029940119760479,
+          "score_rate": 0.5029940119760479,
+          "complete_seed_pairs": 501,
+          "paired_win_95_ci": [
+            0.49101796407185627,
+            0.5149700598802395
+          ],
+          "seconds_per_candidate_decision": 0.00019415657143907853
+        },
+        "vdma_vs_strategy_public": {
+          "games": 1002,
+          "wins": 261,
+          "draws": 0,
+          "losses": 741,
+          "win_rate": 0.26047904191616766,
+          "score_rate": 0.26047904191616766,
+          "complete_seed_pairs": 501,
+          "paired_win_95_ci": [
+            0.23253493013972057,
+            0.2874251497005988
+          ],
+          "seconds_per_candidate_decision": 0.00246552330244878
+        }
+      }
+    },
+    "minimax": {
+      "config": {
+        "seed": 120400000,
+        "pairs": 501,
+        "ruleset": "v0.3",
+        "opponent": "strategy_public",
+        "swap_teams": true,
+        "candidates": [
+          "map_minimax_d5"
+        ],
+        "checkpoints": {},
+        "checkpoint_assignment": "fixed rotation by seed offset; same model on the two sides",
+        "mcts_engine_step_budget": 4096,
+        "mcts_horizon": 24
+      },
+      "status": "complete",
+      "completed_games": 1002,
+      "target_games": 1002,
+      "elapsed_seconds_this_session": 1768.12322280003,
+      "summaries": {
+        "map_minimax_d5_vs_strategy_public": {
+          "games": 1002,
+          "wins": 313,
+          "draws": 0,
+          "losses": 689,
+          "win_rate": 0.312375249500998,
+          "score_rate": 0.312375249500998,
+          "complete_seed_pairs": 501,
+          "paired_win_95_ci": [
+            0.28642714570858285,
+            0.3383233532934132
+          ],
+          "seconds_per_candidate_decision": 0.10842567595417277
+        }
+      }
+    }
+  },
+  "excluded_unfinished_suites": [
+    "mcts"
+  ]
+}
