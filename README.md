@@ -5,6 +5,7 @@
 > 完整的逐版本算法源码索引与历次全部测试胜率详表见独立归档文档：[**ALGORITHMS_README.md**](ALGORITHMS_README.md)。
 > 2026-12-24 回归核查与不变量审计见：[**IMPLEMENTATION_AUDIT.md**](docs/experiments/IMPLEMENTATION_AUDIT.md)、[**IMPLEMENTATION_FOLLOWUP.md**](docs/experiments/IMPLEMENTATION_FOLLOWUP.md)。
 > 2026-12-24 性能优化、演绎负向推断与增强 ISMCTS 专项评测见：[**V03_ENHANCED_BENCHMARK_20261224.md**](docs/experiments/V03_ENHANCED_BENCHMARK_20261224.md)。
+> v0.3 攻略规则、持牌概率与单个 MAP 局面对照见：[**V03_STRATEGY_FIXED.md**](docs/experiments/V03_STRATEGY_FIXED.md)。
 
 ---
 

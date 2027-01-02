@@ -1,0 +1,819 @@
+{
+  "ruleset": "v0.3",
+  "unit_of_resampling": "swapped-team seed pair",
+  "total_games": 16600,
+  "stages": {
+    "v03_strategy_fixed_screen": {
+      "config": {
+        "seed": 879700000,
+        "pairs": 150,
+        "stage": "screen",
+        "ruleset": "v0.3",
+        "groups": [
+          [
+            "reach.public",
+            "fixed"
+          ],
+          [
+            "tempo.public",
+            "fixed"
+          ],
+          [
+            "combat.public",
+            "fixed"
+          ],
+          [
+            "reach_combat.public",
+            "fixed"
+          ],
+          [
+            "all.public",
+            "fixed"
+          ],
+          [
+            "all.marginal",
+            "fixed"
+          ],
+          [
+            "all.map",
+            "fixed"
+          ],
+          [
+            "all.marginal",
+            "all.public"
+          ],
+          [
+            "all.map",
+            "all.public"
+          ]
+        ],
+        "swap_teams": true
+      },
+      "completed_games": 2700,
+      "matchups": {
+        "all.map_vs_all.public": {
+          "games": 300,
+          "wins": 149,
+          "draws": 0,
+          "losses": 151,
+          "win_rate": 0.49666666666666665,
+          "score_rate": 0.49666666666666665,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.4666666666666667,
+            0.5266666666666666
+          ],
+          "seconds_per_candidate_decision": 0.002441052208827056
+        },
+        "all.map_vs_fixed": {
+          "games": 300,
+          "wins": 187,
+          "draws": 0,
+          "losses": 113,
+          "win_rate": 0.6233333333333333,
+          "score_rate": 0.6233333333333333,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.5766666666666667,
+            0.6666666666666666
+          ],
+          "seconds_per_candidate_decision": 0.0023556215059067744
+        },
+        "all.marginal_vs_all.public": {
+          "games": 300,
+          "wins": 156,
+          "draws": 0,
+          "losses": 144,
+          "win_rate": 0.52,
+          "score_rate": 0.52,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.49333333333333335,
+            0.5466666666666666
+          ],
+          "seconds_per_candidate_decision": 0.0001317767070050273
+        },
+        "all.marginal_vs_fixed": {
+          "games": 300,
+          "wins": 194,
+          "draws": 0,
+          "losses": 106,
+          "win_rate": 0.6466666666666666,
+          "score_rate": 0.6466666666666666,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.6,
+            0.6933333333333334
+          ],
+          "seconds_per_candidate_decision": 0.0001394337602307983
+        },
+        "all.public_vs_fixed": {
+          "games": 300,
+          "wins": 198,
+          "draws": 0,
+          "losses": 102,
+          "win_rate": 0.66,
+          "score_rate": 0.66,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.6133333333333333,
+            0.7066666666666667
+          ],
+          "seconds_per_candidate_decision": 6.62318181839307e-05
+        },
+        "combat.public_vs_fixed": {
+          "games": 300,
+          "wins": 171,
+          "draws": 0,
+          "losses": 129,
+          "win_rate": 0.57,
+          "score_rate": 0.57,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.5333333333333333,
+            0.61
+          ],
+          "seconds_per_candidate_decision": 5.017036144443163e-05
+        },
+        "reach.public_vs_fixed": {
+          "games": 300,
+          "wins": 158,
+          "draws": 0,
+          "losses": 142,
+          "win_rate": 0.5266666666666666,
+          "score_rate": 0.5266666666666666,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.49333333333333335,
+            0.56
+          ],
+          "seconds_per_candidate_decision": 3.410536967549566e-05
+        },
+        "reach_combat.public_vs_fixed": {
+          "games": 300,
+          "wins": 183,
+          "draws": 0,
+          "losses": 117,
+          "win_rate": 0.61,
+          "score_rate": 0.61,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.57,
+            0.65
+          ],
+          "seconds_per_candidate_decision": 5.5190204778868184e-05
+        },
+        "tempo.public_vs_fixed": {
+          "games": 300,
+          "wins": 147,
+          "draws": 0,
+          "losses": 153,
+          "win_rate": 0.49,
+          "score_rate": 0.49,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.44,
+            0.54
+          ],
+          "seconds_per_candidate_decision": 4.3392211514031056e-05
+        }
+      },
+      "source_sha256": {
+        "experiments/evaluation/v03_strategy_fixed_study.py": "490d4512baae5bb3f2df4ee78313dd9151086b8002d2ad60327a9427878ab7d5",
+        "sgs2v2/agents/baselines/fixed.py": "ca3f468bfe593a4b44db9a0fb381fdb10765bdcaeb80dade223e303661d087d3",
+        "sgs2v2/agents/probability/strategy_fixed.py": "4b0c655d7da7c8c46898bf291c63e4394800da57783a6a2c969207458abd2730",
+        "sgs2v2/agents/search/agent.py": "c924700c59c89847db1fcb742ed082fc35c6cdc9138a7aea0a3ec27d8f5fba08",
+        "sgs2v2/engine.py": "43158ded4638958903611af587299d79ba4668f407eac65b10236b7706416ff0",
+        "sgs2v2/physical.py": "01fe9d38f70565815a4dfb06f6178254931b4500e491f48d02a65574116fddd0"
+      },
+      "contrasts": [
+        {
+          "candidate": "all.marginal_vs_fixed",
+          "control": "all.public_vs_fixed",
+          "win_difference": -0.013333333333333334,
+          "paired_95_ci": [
+            -0.04,
+            0.013333333333333334
+          ]
+        },
+        {
+          "candidate": "all.map_vs_fixed",
+          "control": "all.public_vs_fixed",
+          "win_difference": -0.03666666666666667,
+          "paired_95_ci": [
+            -0.07666666666666666,
+            0.0033333333333333335
+          ]
+        }
+      ]
+    },
+    "v03_strategy_fixed_confirm": {
+      "config": {
+        "seed": 879800000,
+        "pairs": 300,
+        "stage": "confirm",
+        "ruleset": "v0.3",
+        "groups": [
+          [
+            "all.public",
+            "fixed"
+          ],
+          [
+            "all.marginal",
+            "fixed"
+          ],
+          [
+            "all.map",
+            "fixed"
+          ],
+          [
+            "all.marginal",
+            "all.public"
+          ],
+          [
+            "all.map",
+            "all.public"
+          ],
+          [
+            "all.marginal",
+            "all.map"
+          ],
+          [
+            "structure_111",
+            "fixed"
+          ],
+          [
+            "map_heuristic",
+            "fixed"
+          ],
+          [
+            "all.marginal",
+            "structure_111"
+          ],
+          [
+            "all.marginal",
+            "map_heuristic"
+          ],
+          [
+            "reach_combat.public",
+            "fixed"
+          ],
+          [
+            "combat.public",
+            "fixed"
+          ]
+        ],
+        "swap_teams": true
+      },
+      "completed_games": 7200,
+      "matchups": {
+        "all.map_vs_all.public": {
+          "games": 600,
+          "wins": 295,
+          "draws": 0,
+          "losses": 305,
+          "win_rate": 0.49166666666666664,
+          "score_rate": 0.49166666666666664,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.4683333333333333,
+            0.515
+          ],
+          "seconds_per_candidate_decision": 0.0033150601929273597
+        },
+        "all.map_vs_fixed": {
+          "games": 600,
+          "wins": 370,
+          "draws": 0,
+          "losses": 230,
+          "win_rate": 0.6166666666666667,
+          "score_rate": 0.6166666666666667,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.5833333333333334,
+            0.65
+          ],
+          "seconds_per_candidate_decision": 0.00329672689472482
+        },
+        "all.marginal_vs_all.map": {
+          "games": 600,
+          "wins": 310,
+          "draws": 0,
+          "losses": 290,
+          "win_rate": 0.5166666666666667,
+          "score_rate": 0.5166666666666667,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.49333333333333335,
+            0.54
+          ],
+          "seconds_per_candidate_decision": 0.0001880288337925037
+        },
+        "all.marginal_vs_all.public": {
+          "games": 600,
+          "wins": 309,
+          "draws": 0,
+          "losses": 291,
+          "win_rate": 0.515,
+          "score_rate": 0.515,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.49833333333333335,
+            0.5316666666666666
+          ],
+          "seconds_per_candidate_decision": 0.00018033570322151908
+        },
+        "all.marginal_vs_fixed": {
+          "games": 600,
+          "wins": 384,
+          "draws": 0,
+          "losses": 216,
+          "win_rate": 0.64,
+          "score_rate": 0.64,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.6066666666666667,
+            0.6716666666666666
+          ],
+          "seconds_per_candidate_decision": 0.0001799769151749751
+        },
+        "all.marginal_vs_map_heuristic": {
+          "games": 600,
+          "wins": 394,
+          "draws": 0,
+          "losses": 206,
+          "win_rate": 0.6566666666666666,
+          "score_rate": 0.6566666666666666,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.6233333333333333,
+            0.69
+          ],
+          "seconds_per_candidate_decision": 0.00018366279825299454
+        },
+        "all.marginal_vs_structure_111": {
+          "games": 600,
+          "wins": 339,
+          "draws": 0,
+          "losses": 261,
+          "win_rate": 0.565,
+          "score_rate": 0.565,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.5333333333333333,
+            0.5983333333333334
+          ],
+          "seconds_per_candidate_decision": 0.0001886632801439973
+        },
+        "all.public_vs_fixed": {
+          "games": 600,
+          "wins": 392,
+          "draws": 0,
+          "losses": 208,
+          "win_rate": 0.6533333333333333,
+          "score_rate": 0.6533333333333333,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.6216666666666667,
+            0.685
+          ],
+          "seconds_per_candidate_decision": 8.870568695009545e-05
+        },
+        "combat.public_vs_fixed": {
+          "games": 600,
+          "wins": 344,
+          "draws": 0,
+          "losses": 256,
+          "win_rate": 0.5733333333333334,
+          "score_rate": 0.5733333333333334,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.5433333333333333,
+            0.6
+          ],
+          "seconds_per_candidate_decision": 6.584346755536643e-05
+        },
+        "map_heuristic_vs_fixed": {
+          "games": 600,
+          "wins": 293,
+          "draws": 0,
+          "losses": 307,
+          "win_rate": 0.48833333333333334,
+          "score_rate": 0.48833333333333334,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.455,
+            0.52
+          ],
+          "seconds_per_candidate_decision": 0.015175787781032254
+        },
+        "reach_combat.public_vs_fixed": {
+          "games": 600,
+          "wins": 372,
+          "draws": 0,
+          "losses": 228,
+          "win_rate": 0.62,
+          "score_rate": 0.62,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.5916666666666667,
+            0.65
+          ],
+          "seconds_per_candidate_decision": 7.064861395986815e-05
+        },
+        "structure_111_vs_fixed": {
+          "games": 600,
+          "wins": 351,
+          "draws": 0,
+          "losses": 249,
+          "win_rate": 0.585,
+          "score_rate": 0.585,
+          "complete_seed_pairs": 300,
+          "paired_win_95_ci": [
+            0.5533333333333333,
+            0.6183333333333333
+          ],
+          "seconds_per_candidate_decision": 0.015702150460444386
+        }
+      },
+      "source_sha256": {
+        "experiments/evaluation/v03_strategy_fixed_study.py": "ff6322a1560c94f5d4c710b3efe9ba45930656f86aa473f86af11d0147e8fceb",
+        "sgs2v2/agents/baselines/fixed.py": "ca3f468bfe593a4b44db9a0fb381fdb10765bdcaeb80dade223e303661d087d3",
+        "sgs2v2/agents/probability/strategy_fixed.py": "4b0c655d7da7c8c46898bf291c63e4394800da57783a6a2c969207458abd2730",
+        "sgs2v2/agents/search/agent.py": "c924700c59c89847db1fcb742ed082fc35c6cdc9138a7aea0a3ec27d8f5fba08",
+        "sgs2v2/engine.py": "43158ded4638958903611af587299d79ba4668f407eac65b10236b7706416ff0",
+        "sgs2v2/physical.py": "01fe9d38f70565815a4dfb06f6178254931b4500e491f48d02a65574116fddd0"
+      },
+      "contrasts": [
+        {
+          "candidate": "all.marginal_vs_fixed",
+          "control": "all.public_vs_fixed",
+          "win_difference": -0.013333333333333334,
+          "paired_95_ci": [
+            -0.028333333333333332,
+            0.0016666666666666668
+          ]
+        },
+        {
+          "candidate": "all.map_vs_fixed",
+          "control": "all.public_vs_fixed",
+          "win_difference": -0.03666666666666667,
+          "paired_95_ci": [
+            -0.06333333333333334,
+            -0.011666666666666667
+          ]
+        }
+      ]
+    },
+    "v03_strategy_setup_screen": {
+      "config": {
+        "seed": 879900000,
+        "pairs": 150,
+        "ruleset": "v0.3",
+        "groups": [
+          [
+            "setup.public",
+            "all.public"
+          ],
+          [
+            "setup.marginal",
+            "all.marginal"
+          ],
+          [
+            "setup.map",
+            "all.map"
+          ],
+          [
+            "setup.marginal",
+            "setup.public"
+          ],
+          [
+            "setup.marginal",
+            "fixed"
+          ],
+          [
+            "patient.marginal",
+            "all.marginal"
+          ],
+          [
+            "combined.marginal",
+            "setup.marginal"
+          ]
+        ]
+      },
+      "completed_games": 2100,
+      "matchups": {
+        "combined.marginal_vs_setup.marginal": {
+          "games": 300,
+          "wins": 151,
+          "draws": 0,
+          "losses": 149,
+          "win_rate": 0.5033333333333333,
+          "score_rate": 0.5033333333333333,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.49,
+            0.5166666666666667
+          ],
+          "seconds_per_candidate_decision": 0.0003591739444596581
+        },
+        "patient.marginal_vs_all.marginal": {
+          "games": 300,
+          "wins": 156,
+          "draws": 0,
+          "losses": 144,
+          "win_rate": 0.52,
+          "score_rate": 0.52,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.5066666666666667,
+            0.5366666666666666
+          ],
+          "seconds_per_candidate_decision": 0.0003163644338941889
+        },
+        "setup.map_vs_all.map": {
+          "games": 300,
+          "wins": 149,
+          "draws": 0,
+          "losses": 151,
+          "win_rate": 0.49666666666666665,
+          "score_rate": 0.49666666666666665,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.4633333333333333,
+            0.53
+          ],
+          "seconds_per_candidate_decision": 0.007334174441625531
+        },
+        "setup.marginal_vs_all.marginal": {
+          "games": 300,
+          "wins": 151,
+          "draws": 0,
+          "losses": 149,
+          "win_rate": 0.5033333333333333,
+          "score_rate": 0.5033333333333333,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.48,
+            0.5266666666666666
+          ],
+          "seconds_per_candidate_decision": 0.0003175815513012157
+        },
+        "setup.marginal_vs_fixed": {
+          "games": 300,
+          "wins": 193,
+          "draws": 0,
+          "losses": 107,
+          "win_rate": 0.6433333333333333,
+          "score_rate": 0.6433333333333333,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.5966666666666667,
+            0.6933333333333334
+          ],
+          "seconds_per_candidate_decision": 0.00031234768485670556
+        },
+        "setup.marginal_vs_setup.public": {
+          "games": 300,
+          "wins": 153,
+          "draws": 0,
+          "losses": 147,
+          "win_rate": 0.51,
+          "score_rate": 0.51,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.49,
+            0.53
+          ],
+          "seconds_per_candidate_decision": 0.00031349313361075465
+        },
+        "setup.public_vs_all.public": {
+          "games": 300,
+          "wins": 151,
+          "draws": 0,
+          "losses": 149,
+          "win_rate": 0.5033333333333333,
+          "score_rate": 0.5033333333333333,
+          "complete_seed_pairs": 150,
+          "paired_win_95_ci": [
+            0.48,
+            0.5233333333333333
+          ],
+          "seconds_per_candidate_decision": 0.00015210767277597633
+        }
+      },
+      "source_sha256": {
+        "experiments/evaluation/v03_strategy_fixed_study.py": "ff6322a1560c94f5d4c710b3efe9ba45930656f86aa473f86af11d0147e8fceb",
+        "experiments/evaluation/v03_strategy_setup_study.py": "0da6577f5236bad4c63d1166b8f2d51307476a2adf39d175e50acc54668cfdbc",
+        "sgs2v2/agents/baselines/fixed.py": "ca3f468bfe593a4b44db9a0fb381fdb10765bdcaeb80dade223e303661d087d3",
+        "sgs2v2/agents/probability/strategy_fixed.py": "4b0c655d7da7c8c46898bf291c63e4394800da57783a6a2c969207458abd2730",
+        "sgs2v2/agents/probability/strategy_setup.py": "70134711237132dc13b0bfbd9c8917fae6fbe0a0b571d1f43d2d466f34eff726",
+        "sgs2v2/agents/search/agent.py": "c924700c59c89847db1fcb742ed082fc35c6cdc9138a7aea0a3ec27d8f5fba08",
+        "sgs2v2/engine.py": "43158ded4638958903611af587299d79ba4668f407eac65b10236b7706416ff0",
+        "sgs2v2/physical.py": "01fe9d38f70565815a4dfb06f6178254931b4500e491f48d02a65574116fddd0"
+      }
+    },
+    "v03_strategy_map_rollout": {
+      "config": {
+        "seed": 880000000,
+        "pairs": 100,
+        "ruleset": "v0.3",
+        "groups": [
+          [
+            "map_guide_h64",
+            "fixed"
+          ],
+          [
+            "map_old_h64",
+            "fixed"
+          ],
+          [
+            "map_guide_h64",
+            "map_old_h64"
+          ]
+        ]
+      },
+      "completed_games": 600,
+      "matchups": {
+        "map_guide_h64_vs_fixed": {
+          "games": 200,
+          "wins": 50,
+          "draws": 0,
+          "losses": 150,
+          "win_rate": 0.25,
+          "score_rate": 0.25,
+          "complete_seed_pairs": 100,
+          "paired_win_95_ci": [
+            0.2,
+            0.305
+          ],
+          "seconds_per_candidate_decision": 0.051220555958165756
+        },
+        "map_guide_h64_vs_map_old_h64": {
+          "games": 200,
+          "wins": 101,
+          "draws": 0,
+          "losses": 99,
+          "win_rate": 0.505,
+          "score_rate": 0.505,
+          "complete_seed_pairs": 100,
+          "paired_win_95_ci": [
+            0.435,
+            0.575
+          ],
+          "seconds_per_candidate_decision": 0.05500161935765559
+        },
+        "map_old_h64_vs_fixed": {
+          "games": 200,
+          "wins": 40,
+          "draws": 0,
+          "losses": 160,
+          "win_rate": 0.2,
+          "score_rate": 0.2,
+          "complete_seed_pairs": 100,
+          "paired_win_95_ci": [
+            0.14,
+            0.265
+          ],
+          "seconds_per_candidate_decision": 0.04691929202529025
+        }
+      },
+      "source_sha256": {
+        "experiments/evaluation/v03_strategy_fixed_study.py": "3ef36f81d869e69913095af05de614b24b0e0e269a689eea6049604c65e3a776",
+        "experiments/evaluation/v03_strategy_setup_study.py": "c422ec6534ad99aff7c9e5c8fb0648d29e9bf94e8a898c7b94f5be4bbe0a38a3",
+        "sgs2v2/agents/baselines/fixed.py": "ca3f468bfe593a4b44db9a0fb381fdb10765bdcaeb80dade223e303661d087d3",
+        "sgs2v2/agents/probability/strategy_fixed.py": "4b0c655d7da7c8c46898bf291c63e4394800da57783a6a2c969207458abd2730",
+        "sgs2v2/agents/probability/strategy_setup.py": "70134711237132dc13b0bfbd9c8917fae6fbe0a0b571d1f43d2d466f34eff726",
+        "sgs2v2/agents/search/agent.py": "c924700c59c89847db1fcb742ed082fc35c6cdc9138a7aea0a3ec27d8f5fba08",
+        "sgs2v2/engine.py": "43158ded4638958903611af587299d79ba4668f407eac65b10236b7706416ff0",
+        "sgs2v2/physical.py": "01fe9d38f70565815a4dfb06f6178254931b4500e491f48d02a65574116fddd0"
+      },
+      "fixed_contrast": {
+        "difference": 0.05,
+        "paired_95_ci": [
+          -0.025,
+          0.13
+        ]
+      }
+    },
+    "v03_strategy_patient_confirm": {
+      "config": {
+        "seed": 880100000,
+        "pairs": 400,
+        "ruleset": "v0.3",
+        "groups": [
+          [
+            "patient.marginal",
+            "all.marginal"
+          ],
+          [
+            "patient.public",
+            "all.public"
+          ],
+          [
+            "patient.marginal",
+            "patient.public"
+          ],
+          [
+            "patient.marginal",
+            "fixed"
+          ],
+          [
+            "all.marginal",
+            "fixed"
+          ]
+        ]
+      },
+      "completed_games": 4000,
+      "matchups": {
+        "all.marginal_vs_fixed": {
+          "games": 800,
+          "wins": 517,
+          "draws": 0,
+          "losses": 283,
+          "win_rate": 0.64625,
+          "score_rate": 0.64625,
+          "complete_seed_pairs": 400,
+          "paired_win_95_ci": [
+            0.61625,
+            0.67625
+          ],
+          "seconds_per_candidate_decision": 0.00015313372126936784
+        },
+        "patient.marginal_vs_all.marginal": {
+          "games": 800,
+          "wins": 396,
+          "draws": 0,
+          "losses": 404,
+          "win_rate": 0.495,
+          "score_rate": 0.495,
+          "complete_seed_pairs": 400,
+          "paired_win_95_ci": [
+            0.48625,
+            0.5025
+          ],
+          "seconds_per_candidate_decision": 0.00017059996040700966
+        },
+        "patient.marginal_vs_fixed": {
+          "games": 800,
+          "wins": 521,
+          "draws": 0,
+          "losses": 279,
+          "win_rate": 0.65125,
+          "score_rate": 0.65125,
+          "complete_seed_pairs": 400,
+          "paired_win_95_ci": [
+            0.62,
+            0.68
+          ],
+          "seconds_per_candidate_decision": 0.0001726370959819673
+        },
+        "patient.marginal_vs_patient.public": {
+          "games": 800,
+          "wins": 398,
+          "draws": 0,
+          "losses": 402,
+          "win_rate": 0.4975,
+          "score_rate": 0.4975,
+          "complete_seed_pairs": 400,
+          "paired_win_95_ci": [
+            0.485,
+            0.51
+          ],
+          "seconds_per_candidate_decision": 0.00017418852105204513
+        },
+        "patient.public_vs_all.public": {
+          "games": 800,
+          "wins": 400,
+          "draws": 0,
+          "losses": 400,
+          "win_rate": 0.5,
+          "score_rate": 0.5,
+          "complete_seed_pairs": 400,
+          "paired_win_95_ci": [
+            0.5,
+            0.5
+          ],
+          "seconds_per_candidate_decision": 7.368457295013205e-05
+        }
+      },
+      "source_sha256": {
+        "experiments/evaluation/v03_strategy_fixed_study.py": "3ef36f81d869e69913095af05de614b24b0e0e269a689eea6049604c65e3a776",
+        "experiments/evaluation/v03_strategy_setup_study.py": "2882f44d0c48628a914dfbd6048ae738012f76a3dbe8234830c49fddc4675c81",
+        "sgs2v2/agents/baselines/fixed.py": "ca3f468bfe593a4b44db9a0fb381fdb10765bdcaeb80dade223e303661d087d3",
+        "sgs2v2/agents/probability/strategy_fixed.py": "4b0c655d7da7c8c46898bf291c63e4394800da57783a6a2c969207458abd2730",
+        "sgs2v2/agents/probability/strategy_setup.py": "70134711237132dc13b0bfbd9c8917fae6fbe0a0b571d1f43d2d466f34eff726",
+        "sgs2v2/agents/search/agent.py": "c924700c59c89847db1fcb742ed082fc35c6cdc9138a7aea0a3ec27d8f5fba08",
+        "sgs2v2/engine.py": "43158ded4638958903611af587299d79ba4668f407eac65b10236b7706416ff0",
+        "sgs2v2/physical.py": "01fe9d38f70565815a4dfb06f6178254931b4500e491f48d02a65574116fddd0"
+      },
+      "fixed_contrast": {
+        "difference": 0.005,
+        "paired_95_ci": [
+          -0.0025,
+          0.0125
+        ]
+      }
+    }
+  }
+}
